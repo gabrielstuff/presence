@@ -1,3 +1,17 @@
+type Fit = 'cover' | 'contain';
+
+// Scale the quad around its centre. A cropped film can exceed WebGL's maximum viewport size.
+export function projectionScale(
+  canvas: Pick<HTMLCanvasElement, 'width' | 'height'>,
+  movie: Pick<HTMLVideoElement, 'videoWidth' | 'videoHeight'>,
+  fit: Fit,
+): [number, number] {
+  const x = canvas.width / movie.videoWidth;
+  const y = canvas.height / movie.videoHeight;
+  const scale = fit === 'cover' ? Math.max(x, y) : Math.min(x, y);
+  return [scale / x, scale / y];
+}
+
 function compileShader(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type);
   if (!shader) throw new Error('Impossible de créer le shader WebGL.');
@@ -19,10 +33,11 @@ function setupVideoQuad(gl: WebGLRenderingContext) {
     gl.VERTEX_SHADER,
     `
     attribute vec2 position;
+    uniform vec2 projection;
     varying mediump vec2 uv;
     void main() {
       uv = vec2(position.x, -position.y) * 0.5 + 0.5;
-      gl_Position = vec4(position, 0.0, 1.0);
+      gl_Position = vec4(position * projection, 0.0, 1.0);
     }`,
   );
   const fragment = compileShader(
@@ -77,7 +92,10 @@ function setupVideoQuad(gl: WebGLRenderingContext) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.clearColor(0, 0, 0, 1);
-  return gl.getUniformLocation(program, 'grain');
+  return {
+    grain: gl.getUniformLocation(program, 'grain'),
+    projection: gl.getUniformLocation(program, 'projection'),
+  };
 }
 
 export function createRenderer(canvas: HTMLCanvasElement, movie: HTMLVideoElement) {
@@ -90,11 +108,12 @@ export function createRenderer(canvas: HTMLCanvasElement, movie: HTMLVideoElemen
   });
   if (!context) throw new Error('WebGL est indisponible dans ce navigateur.');
   const gl = context;
-  const grain = setupVideoQuad(gl);
+  const { grain, projection } = setupVideoQuad(gl);
 
   let textureWidth = 0;
   let textureHeight = 0;
   let lastTime = -1;
+  let lastFit: Fit | undefined;
   let pixelRatio = 0;
   let resized = true;
   let frameReady = true;
@@ -116,21 +135,29 @@ export function createRenderer(canvas: HTMLCanvasElement, movie: HTMLVideoElemen
     movie.requestVideoFrameCallback(onFrame);
   }
 
-  return function render() {
+  return function render(fit: Fit) {
     if (movie.readyState < 2 || !movie.videoWidth || !movie.videoHeight) return;
     if (!hasVideoCallback && lastTime !== movie.currentTime) frameReady = true;
     const ratio = Math.min(window.devicePixelRatio, 2);
-    if (!frameReady && !resized && ratio === pixelRatio) return;
+    const resize = resized || ratio !== pixelRatio;
+    const newSize = textureWidth !== movie.videoWidth || textureHeight !== movie.videoHeight;
+    if (!frameReady && !resize && !newSize && fit === lastFit) return;
 
     // A resizable viewport can reuse the last decoded frame, even when paused.
-    if (resized || ratio !== pixelRatio) {
+    if (resize) {
       pixelRatio = ratio;
       canvas.width = Math.round(canvas.clientWidth * ratio);
       canvas.height = Math.round(canvas.clientHeight * ratio);
       resized = false;
+      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     }
-    if (frameReady) {
-      if (textureWidth !== movie.videoWidth || textureHeight !== movie.videoHeight) {
+    if (!canvas.width || !canvas.height) return;
+    if (resize || newSize || fit !== lastFit) {
+      gl.uniform2f(projection, ...projectionScale(canvas, movie, fit));
+      lastFit = fit;
+    }
+    if (frameReady || newSize) {
+      if (newSize) {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, movie);
         textureWidth = movie.videoWidth;
         textureHeight = movie.videoHeight;
@@ -141,16 +168,6 @@ export function createRenderer(canvas: HTMLCanvasElement, movie: HTMLVideoElemen
       frameReady = false;
     }
 
-    // Only crop the abstract demo on narrow displays. Always preserve the artist’s entire frame.
-    const scale = movie.hasAttribute('data-demo')
-      ? Math.min(
-          canvas.height / textureHeight,
-          Math.max(canvas.width / textureWidth, (canvas.height * 0.72) / textureHeight),
-        )
-      : Math.min(canvas.width / textureWidth, canvas.height / textureHeight);
-    const width = Math.round(textureWidth * scale);
-    const height = Math.round(textureHeight * scale);
-    gl.viewport((canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(grain, movie.hasAttribute('data-demo') ? Math.floor(lastTime * 24) : -1);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

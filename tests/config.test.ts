@@ -16,9 +16,16 @@ await test('settings round-trip with custom zones, zero delay, ordered stems and
     [0, 1],
   ];
   config.settings = { ...config.settings, pause: 0, speed: 20, restart: false, loop: false, mix: 'both' };
+  config.settings.fit = 'contain';
   config.media = { film: ['Marche.mp4'], voice: ['Mélodie.wav'], bass: ['B.wav', 'A.wav'] };
   assert.deepEqual(decode(config), config);
   assert.deepEqual(decode(defaults('facing')), defaults('facing'));
+});
+
+await test('new settings and version 1 files without a framing choice fill the screen', () => {
+  const config = defaults('both');
+  assert.equal(config.settings.fit, 'cover');
+  assert.equal(decode({ ...config, settings: { ...config.settings, fit: undefined } }).settings.fit, 'cover');
 });
 
 await test('the atelier mockup exported French labels and omitted mode, angle and loop', () => {
@@ -95,6 +102,9 @@ await test('invalid imports are rejected without converting strings, arrays or n
     { angle: '25' },
     { restart: 'false' },
     { loop: 1 },
+    { fit: 'stretch' },
+    { fit: null },
+    { fit: ['contain'] },
     { mix: 'unknown' },
   ]) {
     assert.throws(

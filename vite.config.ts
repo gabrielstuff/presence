@@ -30,6 +30,20 @@ export default defineConfig({
   worker: { format: 'es' },
   plugins: [
     {
+      // Static hosts need a real /reglages entry even without an SPA fallback.
+      name: 'settings-entry',
+      apply: 'build',
+      enforce: 'post',
+      generateBundle(_options, bundle) {
+        const index = bundle['index.html'];
+        if (index?.type !== 'asset' || typeof index.source !== 'string')
+          throw new Error('Entrée du lecteur introuvable.');
+        const source = index.source.replace('id="debug" hidden', 'id="debug"');
+        if (source === index.source) throw new Error('Panneau de réglages introuvable.');
+        this.emitFile({ type: 'asset', fileName: 'reglages.html', source });
+      },
+    },
+    {
       name: 'mediapipe-notices',
       apply: 'build',
       generateBundle() {

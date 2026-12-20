@@ -12,11 +12,17 @@ L’application utilise Vite+, les API du navigateur et des modules TypeScript. 
 | [presenters](../src/presenters/) | Afficher des données déjà préparées, notamment la texture WebGL | Autres vues |
 | [composables](../src/composables/) | Porter une règle testable ou le cycle de vie d’une ressource | Autres composables. MediaPipe et sa version npm sont accessibles ici |
 
-Les deux fichiers HTML sont les entrées de Vite. Le lecteur passe par [main.ts](../src/pages/main.ts) et [app.ts](../src/orchestrators/app.ts). Le diagnostic ouvre directement son [orchestrateur](../src/orchestrators/camera-test.ts) pour isoler la caméra.
+Le lecteur passe par [main.ts](../src/pages/main.ts) et [app.ts](../src/orchestrators/app.ts). La page `/camera-test.html` ouvre directement son [orchestrateur](../src/orchestrators/camera-test.ts) pour isoler la caméra.
 
-**Exemple du film** — L’orchestrateur donne à [player.ts](../src/operators/player.ts) la fonction `loadDemo(signal)`. Le lecteur peut annuler le chargement, demander la caméra au bon moment et accepter un fichier local. La [vue WebGL](../src/presenters/renderer.ts) reçoit le canevas et le film. Elle ignore l’origine du fichier et la décision de lecture.
+## Projection et réglages
 
-**Exemple des zones** — [settings.ts](../src/operators/settings.ts) confie la sauvegarde à [settings-storage.ts](../src/composables/settings-storage.ts). Une configuration inconnue ou modifiée depuis sa lecture bloque la sauvegarde automatique. La session reste exportable en JSON. [zones.ts](../src/operators/zones.ts) transmet les contours. [geometry.ts](../src/composables/geometry.ts) vérifie les polygones et [presence-policy.ts](../src/composables/presence-policy.ts) décide qui est en interaction. Le rendu de l’aperçu ne décide jamais de la lecture.
+Les chemins `/` et `/reglages` ouvrent le même lecteur. Le premier réserve l’écran au film, du noir initial à la dernière image. Le second regroupe les commandes, les erreurs, l’aperçu caméra et le diagnostic. **Partager** pointe vers `/`. En développement, Vite sert le lecteur sur les deux chemins. La compilation génère aussi `reglages.html` à partir de la même entrée pour servir directement `/reglages` sur un hébergement statique. Tester les deux chemins en développement et après compilation.
+
+**X** bascule entre ces vues sans navigation réseau. **Échap**, **Enregistrer** et **Plein écran** ferment les réglages en conservant la session et ses médias locaux. Après rechargement de la page, il faut relier les fichiers. Un refus du plein écran natif laisse le film dans la fenêtre sans ajouter de commande.
+
+**Exemple du film** — L’orchestrateur donne à [player.ts](../src/operators/player.ts) la fonction `loadDemo(signal)`. Le lecteur peut annuler le chargement, demander la caméra au bon moment et accepter un fichier local. La [vue WebGL](../src/presenters/renderer.ts) conserve les proportions du film par recadrage centré (`cover`) ou ajout de bandes (`contain`). Les fichiers JSON v1 sans `settings.fit` utilisent `cover`. Ce choix ne modifie pas les coordonnées de la caméra.
+
+**Exemple des zones** — [settings.ts](../src/operators/settings.ts) confie la sauvegarde à [settings-storage.ts](../src/composables/settings-storage.ts). Un tracé inachevé bloque **Enregistrer**. Une configuration inconnue ou modifiée depuis sa lecture bloque la sauvegarde. La session reste exportable en JSON. [zones.ts](../src/operators/zones.ts) transmet les contours. [geometry.ts](../src/composables/geometry.ts) vérifie les polygones et [presence-policy.ts](../src/composables/presence-policy.ts) décide qui est en interaction. Le rendu de l’aperçu ne décide jamais de la lecture.
 
 ## Écrire les types avant le comportement
 

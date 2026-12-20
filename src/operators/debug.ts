@@ -17,37 +17,14 @@ interface DebugState {
   error: string | null;
 }
 
-export function createDebug(camera: HTMLVideoElement, movie: HTMLVideoElement, cancel: () => void) {
+export function createDebug(camera: HTMLVideoElement, movie: HTMLVideoElement) {
   const panel = byId('debug');
-  const button = byId('toggleDebug');
   const preview = byId('cameraPreview', HTMLCanvasElement);
   const hint = byId('cameraHint');
   const metrics = byId('metrics');
   const context = preview.getContext('2d');
   if (!context) throw new Error('Aperçu caméra indisponible.');
   const ctx = context;
-
-  function toggle(open: boolean) {
-    if (open === !panel.hidden) return;
-    panel.hidden = !open;
-    byId('controls').inert = open;
-    if (open) panel.scrollTop = 0;
-    else cancel();
-    button.setAttribute('aria-expanded', String(open));
-  }
-  button.onclick = () => toggle(Boolean(panel.hidden));
-  byId('closeDebug').onclick = () => toggle(false);
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') toggle(false);
-    if (event.code !== 'Space' || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
-    if (
-      event.target instanceof Element &&
-      event.target.closest('input,select,textarea,button,summary,a,[contenteditable="true"]')
-    )
-      return;
-    event.preventDefault();
-    toggle(Boolean(panel.hidden));
-  });
 
   // The image, zone handles and floor points share camera coordinates.
   function draw(result: DetectionResult | null) {
@@ -103,9 +80,7 @@ export function createDebug(camera: HTMLVideoElement, movie: HTMLVideoElement, c
         ' · ' +
         (movie.paused ? 0 : Math.round(movie.playbackRate * 100)) +
         ' %'
-      : present
-        ? 'Présence détectée'
-        : 'En attente';
+      : '';
     if (!byId('advanced', HTMLDetailsElement).open) return;
     metrics.textContent = [
       `MediaPipe : ${VERSION}`,

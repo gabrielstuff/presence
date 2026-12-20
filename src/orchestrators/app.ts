@@ -11,8 +11,8 @@ import { createScore } from '../composables/score.ts';
 import { createSettings } from '../operators/settings.ts';
 
 const film = $('film', HTMLCanvasElement);
+const panel = $('debug');
 const cameraHelp = $('cameraHelp', HTMLDetailsElement);
-const cameraAction = $('cameraAction', HTMLButtonElement);
 const movie = $('source', HTMLVideoElement);
 const camera = $('camera', HTMLVideoElement);
 const start = $('start', HTMLButtonElement);
@@ -55,7 +55,7 @@ const settings = createSettings({
   },
 });
 movie.loop = settings.config.settings.loop;
-const debug = createDebug(camera, movie, settings.cancel);
+const debug = createDebug(camera, movie);
 const session = createCamera(camera, {
   onReset() {
     presence.reset();
@@ -77,13 +77,11 @@ const session = createCamera(camera, {
     const retry = stage === 'waiting' || !!failure;
     start.hidden = !stopped && !retry;
     start.disabled = !render;
-    start.textContent = retry ? 'Réessayer' : 'Activer';
+    start.textContent = retry ? 'Réessayer' : 'Activer la caméra';
     stop.hidden = stop.disabled = stopped;
-    cameraAction.textContent = stopped ? 'Activer la caméra' : 'Arrêter la caméra';
-    cameraAction.disabled = !render;
     cameraHelp.hidden = stage !== 'waiting' && failure?.stage !== 'permission';
     cameraHelp.open = false;
-    $('cameraHint').textContent = stopped ? message : 'Connexion à la caméra…';
+    $('cameraHint').textContent = stopped ? '' : 'Connexion à la caméra…';
     $('presence').hidden = stage !== 'active';
     $('signal').classList.toggle('live', stage === 'active');
     cameraMessage = stage === 'active' ? '' : message;
@@ -99,7 +97,6 @@ function startCamera() {
 }
 start.onclick = startCamera;
 stop.onclick = () => session.stop();
-cameraAction.onclick = () => (session.stage === 'inactive' ? startCamera() : session.stop());
 document.addEventListener('visibilitychange', session.invalidate);
 let resumeCamera = false;
 window.addEventListener('pagehide', () => {
@@ -120,7 +117,7 @@ function setSound(enabled: boolean) {
   player.retry();
 }
 $('sound').onclick = () => setSound(movie.muted);
-bindControls(film);
+bindControls(film, settings);
 
 function updateStatus(now: number, present: boolean, config: Config) {
   player.updateTimeline();
@@ -171,12 +168,12 @@ function tick(now: number) {
     if (Math.abs(movie.playbackRate - rate) >= 0.01 || (rate === 1 && movie.playbackRate !== 1))
       movie.playbackRate = rate;
     try {
-      render();
+      render(config.settings.fit);
     } catch (error) {
       disableRenderer('Rendu vidéo interrompu. ' + (error instanceof Error ? error.message : String(error)));
       return;
     }
-    if (now >= nextStatus) {
+    if (!panel.hidden && now >= nextStatus) {
       updateStatus(now, present, config);
       nextStatus = now + 200;
     }

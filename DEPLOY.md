@@ -13,7 +13,7 @@ npm run deploy -- --dry-run
 npm run preview
 ```
 
-`npm run dev` lance le serveur de développement. `npm run preview` sert la dernière compilation. La simulation Wrangler contrôle la préparation des fichiers sans publier le site.
+`npm run dev` lance le serveur de développement. `npm run preview` sert la dernière compilation. La simulation Wrangler contrôle la préparation des fichiers sans publier le site. Vérifier les accès directs à `/` pour la projection et à `/reglages` pour la configuration. La compilation produit `index.html` et `reglages.html` à partir de la même source.
 
 ## Connexion GitHub
 
