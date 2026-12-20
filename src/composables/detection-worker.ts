@@ -13,10 +13,12 @@ self.onmessage = async ({ data }: MessageEvent<WorkerRequest>) => {
     if (data.type === 'init') {
       const probe = new OffscreenCanvas(1, 1).getContext('webgl2');
       if (!probe) throw new Error('WebGL2 hors écran indisponible.');
+      const info = probe.getExtension('WEBGL_debug_renderer_info');
+      const renderer: unknown = info && probe.getParameter(info.UNMASKED_RENDERER_WEBGL);
       probe.getExtension('WEBGL_lose_context')?.loseContext();
 
-      const { createDetector } = await import('./detector.ts');
-      detector = await createDetector(data.mode);
+      const { createDetector, preferredDelegate } = await import('./detector.ts');
+      detector = await createDetector(data.mode, undefined, preferredDelegate(renderer));
       respond({ type: 'ready', delegate: detector.delegate });
     } else if (data.type === 'frame') {
       if (!detector) throw new Error('Détecteur non initialisé.');

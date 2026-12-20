@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createDetector } from '../src/composables/detector.ts';
+import { createDetector, preferredDelegate } from '../src/composables/detector.ts';
 import { defaultMode, faceAngle, modes, qualifies, type Mode } from '../src/composables/presence-policy.ts';
 
 function rotation(deg: number, axis: 'yaw' | 'pitch' | 'roll', scale = 1) {
@@ -116,4 +116,40 @@ await test('both GPU and CPU release the first task if the second fails to load'
     /model unavailable/,
   );
   assert.deepEqual(closed, ['GPU', 'CPU']);
+});
+
+await test('software WebGL prefers CPU inference, while hardware and undisclosed renderers prefer GPU', () => {
+  for (const renderer of [
+    'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device))',
+    'llvmpipe (LLVM 17.0.6)',
+    'Softpipe',
+  ]) {
+    assert.equal(preferredDelegate(renderer), 'CPU');
+  }
+  for (const renderer of [null, undefined, 'Apple GPU', 'ANGLE (Intel, Iris Xe Graphics)']) {
+    assert.equal(preferredDelegate(renderer), 'GPU');
+  }
+});
+
+await test('software rendering falls back to GPU if the CPU task fails to initialize', async () => {
+  const tried: string[] = [];
+  const detector = await createDetector(
+    'face',
+    {
+      FilesetResolver: fileset,
+      FaceDetector: {
+        async createFromOptions(_files, options) {
+          const delegate = options.baseOptions?.delegate;
+          assert.ok(delegate);
+          tried.push(delegate);
+          if (delegate === 'CPU') throw new Error('CPU unavailable');
+          return { detectForVideo: () => ({ detections: [] }), close() {} };
+        },
+      },
+    },
+    'CPU',
+  );
+  assert.deepEqual(tried, ['CPU', 'GPU']);
+  assert.equal(detector.delegate, 'GPU');
+  detector.close();
 });

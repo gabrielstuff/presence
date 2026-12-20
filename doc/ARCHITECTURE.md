@@ -39,3 +39,9 @@ Les contrôles statiques couvrent les dépendances déclarées et les usages dir
 Pour les essais par couche, utiliser les tests unitaires sur les règles, les scénarios Playwright sur les interactions et le rendu, puis [la recette sur appareil](RECETTE.md) pour l’installation.
 
 Les consignes de travail reprennent les recommandations de [Nael M. Awadallah sur TypeScript et les agents de code](https://dev.to/naelawadallah/why-your-ai-coding-agent-keeps-breaking-typescript-and-how-to-fix-it-2623). Les règles de lint sont centralisées selon [le guide de Vite+](https://viteplus.dev/guide/lint).
+
+## Détection sur une machine peu puissante
+
+Un navigateur peut émuler WebGL en logiciel. Le worker vérifie le moteur disponible sur son contexte de test à l’aide de [l’extension WebGL facultative](https://developer.mozilla.org/en-US/docs/Web/API/WEBGL_debug_renderer_info). Pour les moteurs logiciels connus, il privilégie le CPU pour MediaPipe et garde WebGL pour le film. Si le navigateur masque cette information ou utilise l’accélération matérielle, le GPU reste prioritaire. Le nom du moteur reste dans le worker.
+
+En cas d’échec de l’initialisation, essayer l’autre moteur. Si le worker ne peut pas fonctionner, garder le repli sur le fil principal. Une analyse trop ancienne ne peut pas autoriser la lecture. Pour diagnostiquer un ralentissement, vérifier **Réglages avancés → Diagnostic** puis comparer le moteur, le temps de calcul et l’âge de la dernière capture. Conserver les seuils de fraîcheur et les tests de progression du film.

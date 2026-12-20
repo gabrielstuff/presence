@@ -148,12 +148,21 @@ function createRunner(
   }
 }
 
-export async function createDetector(modeId: string, provided?: Vision) {
+// Software WebGL competes with the film for CPU time. In that case run
+// inference directly in WASM. Keep the hardware path for unknown devices.
+export function preferredDelegate(renderer: unknown): Delegate {
+  return typeof renderer === 'string' && /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(renderer)
+    ? 'CPU'
+    : 'GPU';
+}
+
+export async function createDetector(modeId: string, provided?: Vision, preferred: Delegate = 'GPU') {
   if (!isModeId(modeId)) throw Error(`Mode de détection inconnu : ${modeId}`);
   const vision: Vision = provided ?? (await import('@mediapipe/tasks-vision'));
   const files = await vision.FilesetResolver.forVisionTasks(`${base}/wasm`);
   const mode = modes[modeId];
-  return build(mode, vision, files, 'GPU').catch(() => build(mode, vision, files, 'CPU'));
+  const fallback = preferred === 'CPU' ? 'GPU' : 'CPU';
+  return build(mode, vision, files, preferred).catch(() => build(mode, vision, files, fallback));
 }
 
 async function build(mode: Mode, vision: Vision, files: WasmFileset, delegate: Delegate) {
