@@ -6,6 +6,9 @@
     "node": "^22.19.0 || ^24.11.0 || >=26.0.0"
   },
   "scripts": {
+    "setup": "npm ci && npm run build",
+    "prestart": "node scripts/ensure-dependencies.ts && npm run check",
+    "start": "vp dev --host localhost --open",
     "dev": "vp dev",
     "build": "npm run check && vp build",
     "preview": "vp preview",
@@ -16,7 +19,7 @@
     "test:chrome": "npm run test:browser -- --project=chrome",
     "test:webkit": "npm run test:browser -- --project=webkit",
     "typecheck": "tsc --noEmit",
-    "lint": "vp lint src tests vite.config.ts --deny-warnings",
+    "lint": "vp lint src scripts tests vite.config.ts --deny-warnings",
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "devDependencies": {

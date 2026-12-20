@@ -1,6 +1,6 @@
 # PIO — Reprendre Présence
 
-[Code source](https://github.com/gabrielstuff/presence) · [Démo publique](https://presence-cinema-1122.gabrielstuff.chatgpt.site/) · [Fiche pour l’artiste](RECETTE.md) · [Déploiement](../DEPLOY.md)
+[Démarrage dans Codex Desktop](DEMARRAGE.md) · [Code source](https://github.com/gabrielstuff/presence) · [Démo publique](https://presence-cinema-1122.gabrielstuff.chatgpt.site/) · [Fiche pour l’artiste](RECETTE.md) · [Déploiement](../DEPLOY.md)
 
 ## À copier dans une nouvelle conversation
 
@@ -8,7 +8,7 @@
 >
 > L’application est en TypeScript strict avec Vite+. Respecte les cinq couches de `doc/ARCHITECTURE.md`. Interdis `any` explicite ou implicite, valide les entrées `unknown` et corrige les erreurs sans désactiver les contrôles. Garde la demande caméra automatique dès le chargement du film, la lecture conditionnée à la présence et les réglages dessinés sur l’image. L’interface et les aperçus caméra restent monochromes, sans vert. Garde le film importé dans ses couleurs. Les médias et les images de la caméra restent sur l’appareil.
 >
-> Commence par reproduire le comportement concerné. Pour toute correction, ajoute un test ciblé et exécute les vérifications pertinentes. Distingue les résultats Chrome et WebKit des essais sur un iPhone physique. Réponds en français et indique ce qui reste à vérifier.
+> Pour une modification, conserve la référence de départ et travaille sur une branche isolée. Commence par reproduire le comportement concerné. Pour toute correction, ajoute un test ciblé et exécute les vérifications pertinentes. Distingue les résultats Chrome et WebKit des essais sur un iPhone physique. Réponds en français et indique ce qui reste à vérifier.
 >
 > Ma prochaine demande est …
 
@@ -21,15 +21,13 @@ git clone https://github.com/gabrielstuff/presence.git
 cd presence
 ```
 
-Dans les deux cas, exécuter les commandes suivantes.
+Dans les deux cas, lancer cette commande. Elle prépare les dépendances et vérifie le projet avant le démarrage.
 
 ```sh
-npm ci
-npm run build
-npm run dev
+npm start
 ```
 
-Ouvrir l’adresse locale annoncée par Vite+. Sur un téléphone, utiliser une adresse HTTPS. L’adresse HTTP du poste sur le réseau local peut empêcher la demande caméra. La [page de diagnostic](https://presence-cinema-1122.gabrielstuff.chatgpt.site/camera-test.html) permet d’isoler l’accès caméra sur le site de démonstration.
+Ouvrir l’adresse locale annoncée par Vite+ si le navigateur ne s’ouvre pas. Garder le dossier du projet ouvert dans Codex pour demander les modifications. Sur un téléphone, utiliser une adresse HTTPS. L’adresse HTTP du poste sur le réseau local peut empêcher la demande caméra. La [page de diagnostic](https://presence-cinema-1122.gabrielstuff.chatgpt.site/camera-test.html) permet d’isoler l’accès caméra sur le site de démonstration.
 
 ## Ce que l’artiste doit pouvoir faire
 
@@ -52,6 +50,8 @@ La zone se règle visuellement sur l’image. Il n’y a pas de mesure de distan
 - Le module MediaPipe est livré avec le site. La détection utilise les modèles Google et les fichiers WebAssembly servis par jsDelivr. La [notice MediaPipe](https://github.com/google-ai-edge/mediapipe#privacy-notice) précise les mesures techniques transmises à Google. Vérifier la connexion de la salle avant l’ouverture. Aucun serveur de traitement vidéo n’est requis.
 
 ## Repères techniques
+
+La [configuration Codex](../.codex/environments/environment.toml) fournit une action de démarrage et deux actions de vérification. La [CI GitHub](../.github/workflows/verify.yml) exécute la suite navigateur sur les PR vers `main` et sur les envois à `main`. Pour exiger son succès avant fusion, vérifier la règle du dépôt pour le contrôle `verify`.
 
 Lancer `npm run check` pour contrôler les types, le lint, les [dépendances entre couches](ARCHITECTURE.md) et les tests unitaires. La compilation `npm run build` inclut ces contrôles bloquants. Les versions exactes sont dans [`package.json`](../package.json) et le [verrou npm](../package-lock.json). La commande `npm exec -- vp --version` indique la version de Vite embarquée.
 

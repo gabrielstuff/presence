@@ -7,10 +7,10 @@ import {
   parseConfig,
   ranges,
   restartLabels,
-  storageKey,
 } from '../composables/config.ts';
 import { byId } from '../presenters/dom.ts';
 import { defaultMode, isModeId, MAX_VISITORS, type ModeId, modes } from '../composables/presence-policy.ts';
+import { openSettings } from '../composables/settings-storage.ts';
 import { createZones } from './zones.ts';
 
 type Change = keyof Config['settings'] | 'zones' | 'mode' | 'crowd' | 'media';
@@ -24,18 +24,15 @@ const mobile =
   (typeof agent === 'object' && agent !== null && 'mobile' in agent && agent.mobile === true) ||
   matchMedia('(pointer: coarse) and (hover: none)').matches;
 
-function load() {
-  try {
-    const saved = localStorage.getItem(storageKey);
-    if (saved) return parseConfig(saved);
-  } catch {
-    byId('configNote').textContent = 'Réglages locaux indisponibles. Utilise l’export JSON.';
-  }
-  return defaults(defaultMode(mobile));
-}
-
 export function createSettings({ onChange, onFiles }: SettingsEvents) {
-  let config = load();
+  const storage = openSettings(defaults(defaultMode(mobile)));
+  let config = storage.config;
+  function showStatus(warning: string | null) {
+    const status = byId('saved');
+    status.dataset.state = warning ? 'error' : 'saved';
+    status.textContent = warning ?? 'Enregistré sur cet appareil';
+  }
+  if (storage.warning) showStatus(storage.warning);
   const drawing = byId('zones', SVGSVGElement);
   const zones = createZones(drawing, points => {
     Object.assign(config, points);
@@ -49,12 +46,7 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
   const restart = byId('restart', HTMLSelectElement);
 
   function save(key: Change) {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(config));
-      byId('saved').textContent = 'Enregistré sur cet appareil';
-    } catch {
-      byId('saved').textContent = 'Sauvegarde locale indisponible';
-    }
+    showStatus(storage.save(config));
     onChange(key);
   }
 

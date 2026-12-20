@@ -5,6 +5,7 @@ const port = 18765;
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
+  forbidOnly: true,
   testMatch: '**/*.spec.ts',
   outputDir: 'fixtures/results',
   workers: 1, // Real inference on software WebGL is CPU intensive.

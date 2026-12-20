@@ -3,6 +3,7 @@ import test from 'node:test';
 import { defaults, parseConfig } from '../src/composables/config.ts';
 import { MAX_POINTS, polygonError, validPolygon } from '../src/composables/geometry.ts';
 import { MAX_VISITORS } from '../src/composables/presence-policy.ts';
+import { openSettings } from '../src/composables/settings-storage.ts';
 
 const decode = (value: unknown) => parseConfig(JSON.stringify(value));
 
@@ -140,4 +141,25 @@ await test('both imported zones reject out-of-frame, degenerate, self-touching a
       assert.throws(() => decode({ ...config, [zone]: points }));
     }
   }
+});
+
+await test('an outdated tab cannot replace changes saved by another tab', () => {
+  let text: string | null = null;
+  const store = {
+    getItem: () => text,
+    setItem(_key: string, value: string) {
+      text = value;
+    },
+  };
+  const editor = () => openSettings(defaults('installation'), () => store);
+  const a = editor();
+  const b = editor();
+  a.config.crowd = 7;
+  assert.equal(a.save(a.config), null);
+  b.config.crowd = 9;
+  assert.match(b.save(b.config) ?? '', /ailleurs/);
+  assert.equal(editor().config.crowd, 7);
+  a.config.crowd = 8;
+  assert.equal(a.save(a.config), null);
+  assert.equal(editor().config.crowd, 8);
 });

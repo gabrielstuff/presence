@@ -33,6 +33,17 @@ function checkSource(file: string, source: string) {
       `${file} · Corriger le diagnostic sans désactiver le lint.`,
     );
   }
+  if (file.endsWith('.test.ts')) {
+    new Visitor({
+      MemberExpression({ object, property }) {
+        if (object.type !== 'Identifier' || object.name !== 'test' || property.type !== 'Identifier') return;
+        assert.ok(
+          !['skip', 'only', 'todo'].includes(property.name),
+          `${file} · Restaurer tous les tests unitaires.`,
+        );
+      },
+    }).visit(program);
+  }
   if (!file.startsWith('src/')) return;
   assert.ok(
     Object.hasOwn(allowed, file.split('/')[1]),
@@ -72,16 +83,9 @@ function checkSource(file: string, source: string) {
 
 // Parse real comments and imports. Strings, shaders and test names are not TypeScript directives.
 await test('all sources use TypeScript and preserve the lint checks and layer boundaries', () => {
-  const paths = globSync(
-    [
-      'src/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}',
-      'tests/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}',
-      'vite.config.ts',
-    ],
-    {
-      exclude: ['tests/fixtures/**'],
-    },
-  );
+  const paths = globSync(['{src,scripts,tests}/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}', 'vite.config.ts'], {
+    exclude: ['tests/fixtures/**'],
+  });
   assert.ok(paths.length > 0);
   for (const path of paths) {
     const file = path.split(sep).join('/');
