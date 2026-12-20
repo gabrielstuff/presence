@@ -29,11 +29,21 @@
                 <h3>Caméra</h3>
                 <label class="switch">Utiliser les zones <input type="checkbox" id="useZones" /></label>
               </div>
+              <label id="anchorSettings" class="line between" hidden>
+                Point de détection
+                <select id="anchor"></select>
+              </label>
+              <p id="modeHint"></p>
+              <div id="ceilingTools" class="line between" hidden>
+                <span id="ceilingStatus" role="status">En attente de la caméra</span>
+                <button id="recalibrate" class="pill" disabled>Recalibrer à vide</button>
+              </div>
               <div class="camera">
                 <div id="frame">
                   <canvas id="cameraPreview" width="640" height="480"></canvas>
                   <div id="cameraHint">Caméra arrêtée</div>
                   <svg id="zones" viewBox="0 0 1000 1000" preserveAspectRatio="none" hidden></svg>
+                  <div id="markers" aria-hidden="true"></div>
                 </div>
               </div>
               <div class="line previewBar">
@@ -75,7 +85,6 @@
                 </div>
                 <p id="zoneHint"></p>
               </div>
-              <p id="modeHint"></p>
             </div>
             <div class="options">
               <div id="crowdSettings" hidden>

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { defaults, parseConfig } from '../src/composables/config.ts';
 import { MAX_POINTS, polygonError, validPolygon } from '../src/composables/geometry.ts';
-import { MAX_VISITORS } from '../src/composables/presence-policy.ts';
+import { anchors, MAX_VISITORS } from '../src/composables/presence-policy.ts';
 import { openSettings } from '../src/composables/settings-storage.ts';
 
 const decode = (value: unknown) => parseConfig(JSON.stringify(value));
@@ -26,6 +26,16 @@ await test('new settings and version 1 files without a framing choice fill the s
   const config = defaults('both');
   assert.equal(config.settings.fit, 'cover');
   assert.equal(decode({ ...config, settings: { ...config.settings, fit: undefined } }).settings.fit, 'cover');
+});
+
+await test('version 1 files keep feet by default and round-trip every detection point', () => {
+  const config = defaults('installation');
+  assert.equal(config.settings.anchor, 'feet');
+  assert.deepEqual(decode({ ...config, settings: { ...config.settings, anchor: undefined } }), config);
+  for (const [anchor] of anchors) {
+    config.settings.anchor = anchor;
+    assert.deepEqual(decode(config), config);
+  }
 });
 
 await test('the atelier mockup exported French labels and omitted mode, angle and loop', () => {
@@ -105,6 +115,10 @@ await test('invalid imports are rejected without converting strings, arrays or n
     { fit: 'stretch' },
     { fit: null },
     { fit: ['contain'] },
+    { anchor: 'toString' },
+    { anchor: 'Pieds' },
+    { anchor: null },
+    { anchor: ['head'] },
     { mix: 'unknown' },
   ]) {
     assert.throws(

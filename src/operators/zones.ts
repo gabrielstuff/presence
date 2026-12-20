@@ -58,7 +58,7 @@ export function createZones(svg: SVGSVGElement, onChange: (zones: Zones) => void
     <g id="zoneLayer" stroke="white" stroke-linejoin="round" stroke-width="1.5">
       <polygon fill="url(#waitHatch)" stroke-dasharray="5 5"/>
       <polygon fill="white" fill-opacity=".09"/>
-      <g fill="white" stroke="#181818" stroke-width="1.25" cursor="grab"></g>
+      <g fill="#181818" stroke="white" stroke-width="1.5" cursor="grab"></g>
     </g>`;
   const layer = byId('zoneLayer', SVGGElement);
   const [wait, play, handles] = layer.children;

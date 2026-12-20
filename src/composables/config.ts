@@ -1,5 +1,12 @@
 import { validPolygon, type Zones } from './geometry.ts';
-import { isModeId, MAX_VISITORS, type ModeId } from './presence-policy.ts';
+import {
+  type Anchor,
+  defaultAnchor,
+  isAnchor,
+  isModeId,
+  MAX_VISITORS,
+  type ModeId,
+} from './presence-policy.ts';
 
 export const ranges = [
   {
@@ -78,7 +85,13 @@ export interface Config extends Zones {
   version: 1;
   mode: ModeId;
   crowd: number;
-  settings: RangeValues & { mix: Mix; restart: boolean; loop: boolean; fit: (typeof fits)[number][0] };
+  settings: RangeValues & {
+    anchor: Anchor;
+    mix: Mix;
+    restart: boolean;
+    loop: boolean;
+    fit: (typeof fits)[number][0];
+  };
   media: Record<MediaKind, string[]>;
 }
 
@@ -122,7 +135,14 @@ export function defaults(mode: ModeId): Config {
       [0.95, 0.9],
       [0.285, 0.9],
     ],
-    settings: { ...initialRanges, mix: 'alternate', restart: true, loop: true, fit: 'cover' },
+    settings: {
+      ...initialRanges,
+      anchor: defaultAnchor,
+      mix: 'alternate',
+      restart: true,
+      loop: true,
+      fit: 'cover',
+    },
     media: { film: [], voice: [], bass: [] },
   };
 }
@@ -154,6 +174,10 @@ export function parseConfig(text: string): Config {
   const config = defaults(mode);
   Object.assign(config.settings, readRanges(settings));
   check(config.settings.group <= config.settings.solo);
+  if (settings.anchor !== undefined) {
+    check(isAnchor(settings.anchor));
+    config.settings.anchor = settings.anchor;
+  }
   const mix = mixes.find(([key, label]) => key === settings.mix || label === settings.mix);
   check(mix);
   config.settings.mix = mix[0];

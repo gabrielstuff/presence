@@ -12,6 +12,8 @@ Cette phrase indique à Codex ce que tu veux faire du lien. L’installation a b
 
 Sur ordinateur, appuie sur **X** pour ouvrir les réglages. Sur mobile, ajoute `/reglages` au nom de domaine du site et ouvre directement cette adresse. Tu y trouveras les zones, les médias et les messages d’erreur. Choisis **Enregistrer** pour revenir au film avec tes fichiers chargés. Si tu recharges la page, sélectionne-les à nouveau. Le [guide de l’artiste](RECETTE.md) explique le transfert vers un autre ordinateur.
 
+Pour régler la salle, active **Utiliser les zones** puis [choisis le point de détection](../README.md#régler-une-installation) près de la caméra. Traverse l’image et suis le point blanc. Avec une caméra fixe au plafond, laisse le champ vide 2 secondes au démarrage de la vue verticale.
+
 ## Revenir au projet
 
 Ouvre le dossier `presence` dans Codex. Utilise **Ouvrir Présence** si cette action apparaît, ou écris « Lance Présence avec npm start et montre-moi le lien ». Pour arrêter le lecteur, demande à Codex de fermer le serveur qu’il a lancé ou utilise **Ctrl+C** dans le terminal concerné.

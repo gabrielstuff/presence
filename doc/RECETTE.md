@@ -8,7 +8,7 @@ Cette fiche sert à tester l’installation avec l’artiste et à reproduire un
 
 1. Sur la machine d’origine, choisir **Exporter en JSON** dans les réglages. Garder `presence.json`, le film et les pistes audio ensemble, en dehors du dépôt public.
 2. Sur la nouvelle machine ou le nouveau domaine, ouvrir `/reglages`, autoriser la caméra et importer le JSON. Sélectionner à nouveau les fichiers marqués **Relier**. Vérifier l’ordre des contrebasses.
-3. Vérifier le cadrage sur l’image réelle. Les points sont relatifs à la largeur et à la hauteur du cadre. Un changement de position, d’angle ou de format de caméra peut déplacer la zone au sol.
+3. Vérifier le point de détection et les contours sur l’image réelle. Ils dépendent du cadrage. Le JSON conserve le choix du point. Un ancien fichier sans ce réglage reprend **Pieds**. En vue verticale, refaire la calibration sur place.
 4. Si l’installation d’origine est inaccessible, repartir de la démo. Le lien partagé ne contient aucun fichier personnel ni réglage de la salle.
 
 ## Essais à réaliser
@@ -21,7 +21,8 @@ Pour vérifier les valeurs par défaut sans modifier une installation existante,
 | Orientation | Se placer face à l’écran, tourner la tête au-delà de la tolérance puis revenir | Lecture, pause après le délai, reprise à la même position. Contrôler l’angle estimé sous **Réglages avancés → Diagnostic**. |
 | Chrome sur ordinateur | Entrer dans le cadre puis en sortir. Appuyer sur **X**, puis **Échap** | Un visage ou un corps suffit dans le mode initial. **X** ouvre les réglages, **Échap** les ferme. La barre d’espace ne les ouvre plus. |
 | Arrêt et refus | Refuser l’accès, ouvrir les réglages, rétablir l’autorisation puis réessayer. Arrêter la caméra pendant la lecture | L’erreur apparaît uniquement dans les réglages. La reprise est possible après autorisation. L’arrêt libère la caméra et fige le film. |
-| Zones | Activer **Utiliser les zones**. Déplacer un point au doigt, retracer un contour et marcher d’une zone à l’autre | Les pieds en attente ne déclenchent rien, même dans une intersection. Le compteur d’interaction augmente à l’entrée dans le tracé plein. |
+| Zones | Activer **Utiliser les zones**. Déplacer un sommet au doigt, retracer un contour et marcher d’une zone à l’autre | Le point blanc reste visible hors zone. L’attente est prioritaire en cas de chevauchement. Le compteur d’interaction augmente à l’entrée dans le tracé plein. |
+| Point de détection | Essayer **Pieds**, **Bassin**, **Tête**, puis **Centre du corps** en gardant la partie choisie dans le cadre | Un seul point blanc par personne détectée suit le repère choisi. Le compteur suit sa position. Aucun repère ne se superpose au film sur `/`. |
 | Foule | Essayer une visite en solo, puis une visite au seuil choisi. Faire sortir tout le monde | L’accélération varie sans saut avec le groupe. Après la pause, la visite suivante repart lentement à la dernière image. |
 | Médias | Charger les fichiers de diffusion, activer le son puis faire deux visites distinctes | Vérifier l’alternance ou le mix choisi, l’entrée des pistes et la reprise sonore. Écouter sur la sortie audio prévue dans la salle. |
 | Projection | Ouvrir `/`, déplacer la souris, masquer et réafficher l’onglet | Noir au chargement, puis le film seul, sans curseur, titre, statut, aide ni commande. La reprise dépend d’une détection récente. |
@@ -30,19 +31,30 @@ Pour vérifier les valeurs par défaut sans modifier une installation existante,
 | Session et partage | Charger un film et des sons. Utiliser **Enregistrer**, rouvrir avec **X**, puis **Partager** | Le film et les sons restent chargés. Le lien partagé ouvre la projection `/`. |
 | Transfert | Recharger, importer un export valide, puis essayer un JSON invalide | Les réglages valides persistent. Relier les fichiers locaux après rechargement. L’import invalide laisse l’état précédent intact. |
 
+## Caméra au plafond
+
+Essai à faire sur place avec la caméra de diffusion fixée au plafond, orientée droit vers le sol, et deux personnes.
+
+1. Dégager le champ, activer **Utiliser les zones** et choisir **Plafond · vue verticale**. Laisser le champ vide 2 secondes pour la calibration automatique. Vérifier que les compteurs restent à zéro.
+2. Dessiner l’attente et l’interaction. Faire entrer une personne dans chaque zone, en les gardant séparées. Vérifier deux points blancs, une personne en attente et une en interaction.
+3. Demander à la personne en attente de rejoindre la zone d’interaction. Vérifier que le compteur passe à deux et le reste quand les deux personnes s’immobilisent. Les faire sortir et vérifier la pause après le délai prévu.
+4. Redémarrer avec le champ vide pendant 2 secondes. Le fond reste uniquement en mémoire pour la session. Si un point persiste à vide ou si la scène change, choisir **Recalibrer à vide**, puis refaire le passage.
+
+Les ombres, les objets déposés et les visiteurs qui se touchent peuvent fausser le comptage.
+
 ## Si la caméra reste inactive
 
 - Ouvrir le lien directement dans Safari ou Chrome. Sur iPhone, vérifier le réglage de caméra du site dans le menu de la page.
 - Tester [la caméra seule](https://presence-cinema-1122.gabrielstuff.chatgpt.site/camera-test.html) ou ouvrir `/camera-test.html` **sur le domaine concerné**. Cette page demande la caméra avec un bouton, sans charger WebGL ni MediaPipe.
-- Si le test isolé fonctionne, ouvrir **Réglages avancés → Diagnostic**. Vérifier le moteur, la dernière erreur, le chargement des modèles et l’autorisation de lecture avec son.
-- Si le comptage est incorrect, vérifier d’abord que les pieds restent visibles, que les silhouettes se détachent et que le contour d’attente ne recouvre pas le passage.
+- Si le test isolé fonctionne, ouvrir **Réglages avancés → Diagnostic**. Vérifier le moteur, la dernière erreur et l’autorisation de lecture avec son. Hors vue verticale, vérifier aussi le chargement des modèles.
+- Si le comptage est incorrect, vérifier que le repère choisi reste visible, que les silhouettes se détachent et que le contour d’attente ne recouvre pas le passage.
 
 ## Compte rendu à transmettre
 
 ```text
 Adresse et version testées
 Appareil, système, navigateur et versions
-Mode de détection et cadrage
+Mode de détection, point choisi et cadrage
 Gestes pour reproduire le problème
 Résultat attendu et résultat observé
 Étape caméra, moteur, dernière erreur

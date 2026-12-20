@@ -42,7 +42,8 @@ Sur mobile, ouvrir directement `/reglages`. Sur ordinateur, utiliser **X**. La s
 | Ordinateur | Un visage ou un corps suffit pour lancer la lecture. |
 | Mobile | Caméra frontale privilégiée. L’orientation de la tête est estimée avec une tolérance de 25°. |
 | Cadrage du film | Dans **Réglages avancés → Cadrage**, **Remplir l’écran** recadre au centre sans déformer l’image. **Image entière** conserve les bords, avec des bandes si nécessaire. |
-| Installation | Activer **Utiliser les zones**. Dessiner l’attente et l’interaction. Les pieds déterminent la position, avec priorité à l’attente. |
+| Installation | Activer **Utiliser les zones**. Choisir **Pieds**, **Bassin**, **Tête**, **Centre du corps** ou **Plafond · vue verticale**. Le point blanc dans l’aperçu détermine la zone, avec priorité à l’attente. |
+| Plafond | Caméra fixe vers le sol. Laisser le champ vide 2 secondes à l’activation ou au redémarrage. Au besoin, choisir **Recalibrer à vide**. Le suivi des silhouettes fonctionne sans MediaPipe. |
 | Mouvement | En installation, la vitesse passe de 10 % à 100 % en 18 s en solo et en 6 s à partir de trois personnes. Après 0,8 s d’absence, la visite suivante recommence lentement. |
 | Son | Choisir le film, la voix et les contrebasses. Les familles alternent par défaut à chaque visite. Un geste peut être nécessaire pour activer le son. |
 
@@ -52,7 +53,8 @@ La zone se règle visuellement sur l’image. Il n’y a pas de mesure de distan
 
 - Le dépôt et l’archive contiennent le code, la démo, les tests, les guides et le verrou npm. Les sources sont dans [`src/`](../src/). La compilation régénère `build/`.
 - Le navigateur stocke les réglages sous `presence.atelier.v1`, pour un site donné. **Partager** transmet l’adresse de projection `/`. **Exporter en JSON** conserve les contours, les paramètres et les noms de fichiers. Emporter séparément le film et le son. Après import ou rechargement, relier les médias dans l’ordre prévu. Voir la [fiche de transfert](RECETTE.md).
-- Le module MediaPipe est livré avec le site. La détection utilise les modèles Google et les fichiers WebAssembly servis par jsDelivr. La [notice MediaPipe](https://github.com/google-ai-edge/mediapipe#privacy-notice) précise les mesures techniques transmises à Google. Vérifier la connexion de la salle avant l’ouverture. Aucun serveur de traitement vidéo n’est requis.
+- Le JSON v1 et le stockage local conservent le point choisi dans `settings.anchor`. Son absence dans un ancien fichier correspond à **Pieds**. Le fond de la vue verticale reste uniquement en mémoire pendant la session.
+- Le module MediaPipe est livré avec le site. Les modes qui l’utilisent chargent les modèles Google et les fichiers WebAssembly servis par jsDelivr. La [notice MediaPipe](https://github.com/google-ai-edge/mediapipe#privacy-notice) précise les mesures techniques transmises à Google. Vérifier la connexion de la salle avant l’ouverture. Aucun serveur de traitement vidéo n’est requis.
 
 ## Repères techniques
 
@@ -65,5 +67,5 @@ La [carte des modules](../README.md#développement) indique où intervenir. Comm
 ## Points de reprise
 
 1. **Safari sur iPhone** — vérifier la demande native, le retour d’arrière-plan, le son et le plein écran sur l’appareil de diffusion. Les [tests automatisés](../README.md#vérifications) exécutent Chrome et WebKit avec des flux contrôlés.
-2. **En salle** — tester les déplacements réels, la visibilité des pieds, le seuil de foule et l’ordre des pistes. La synchronisation sonore reste approximative. Relever les écarts avec [la fiche de recette](RECETTE.md#compte-rendu-à-transmettre).
+2. **En salle** — tester le point choisi, les déplacements réels, le seuil de foule et l’ordre des pistes. Prévoir [un essai à deux sous la caméra du plafond](RECETTE.md#caméra-au-plafond). La synchronisation sonore reste approximative. Relever les écarts avec [la fiche de recette](RECETTE.md#compte-rendu-à-transmettre).
 3. **Domaine public** — [Wrangler](../wrangler.jsonc) cible `presence.echo-null.com`. Le domaine ne se résolvait pas lors du transfert. Vérifier la connexion de Workers Builds à `main`, la publication du bon commit, le DNS et le certificat dans le compte Cloudflare. Suivre [DEPLOY.md](../DEPLOY.md). La démo publique dispose de sa propre adresse et d’un déploiement séparé.

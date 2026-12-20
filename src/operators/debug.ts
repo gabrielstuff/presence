@@ -21,13 +21,28 @@ export function createDebug(camera: HTMLVideoElement, movie: HTMLVideoElement) {
   const panel = byId('debug');
   const preview = byId('cameraPreview', HTMLCanvasElement);
   const hint = byId('cameraHint');
+  const markers = byId('markers');
+  const ceilingStatus = byId('ceilingStatus');
+  const recalibrate = byId('recalibrate', HTMLButtonElement);
   const metrics = byId('metrics');
   const context = preview.getContext('2d');
   if (!context) throw new Error('Aperçu caméra indisponible.');
   const ctx = context;
 
-  // The image, zone handles and floor points share camera coordinates.
+  // Render exactly the points used for counting, above the editable contours.
+  function showPoints(points: NonNullable<DetectionResult['occupancy']>['points']) {
+    while (markers.children.length > points.length) markers.lastElementChild?.remove();
+    for (const [index, point] of points.entries()) {
+      const current = markers.children[index];
+      const dot =
+        current instanceof HTMLElement ? current : markers.appendChild(document.createElement('span'));
+      dot.style.left = point.x * 100 + '%';
+      dot.style.top = point.y * 100 + '%';
+    }
+  }
+
   function draw(result: DetectionResult | null) {
+    if (!result || panel.hidden) showPoints([]);
     if (panel.hidden && camera.srcObject) return;
     const live = camera.readyState >= 2 && !!camera.srcObject;
     hint.hidden = live;
@@ -44,6 +59,10 @@ export function createDebug(camera: HTMLVideoElement, movie: HTMLVideoElement) {
     byId('frame').style.setProperty('--ratio', String(width / height));
     ctx.drawImage(camera, 0, 0, width, height);
     if (!result) return;
+    if (result.occupancy) {
+      showPoints(result.occupancy.points);
+      return;
+    }
     ctx.strokeStyle = ctx.fillStyle = '#fff';
     ctx.lineWidth = 2;
     ctx.shadowColor = '#000';
@@ -59,17 +78,20 @@ export function createDebug(camera: HTMLVideoElement, movie: HTMLVideoElement) {
         ctx.fill();
       }
     }
-    for (const { x, y, zone } of result.occupancy?.points ?? []) {
-      ctx.beginPath();
-      ctx.arc(x * width, y * height, 9, 0, Math.PI * 2);
-      if (zone === 'play') ctx.fill();
-      else ctx.stroke();
-    }
   }
 
   function update({ now, session, mode, presence, present, tolerance, delay, blocked, error }: DebugState) {
     if (panel.hidden) return;
     const { result, capturedAt } = presence;
+    const calibrated = session.calibrated;
+    recalibrate.disabled = calibrated !== true;
+    const calibration =
+      calibrated === undefined
+        ? 'En attente de la caméra'
+        : calibrated
+          ? 'Sol calibré'
+          : 'Calibration en cours… Laisse le champ vide.';
+    if (ceilingStatus.textContent !== calibration) ceilingStatus.textContent = calibration;
     const angle = result?.orientationAngle;
     const people = presence.stale(now) ? null : result?.occupancy;
     byId('counts').textContent = mode.usesZones
@@ -83,12 +105,14 @@ export function createDebug(camera: HTMLVideoElement, movie: HTMLVideoElement) {
       : '';
     if (!byId('advanced', HTMLDetailsElement).open) return;
     metrics.textContent = [
-      `MediaPipe : ${VERSION}`,
+      ...(calibrated === undefined ? [`MediaPipe : ${VERSION}`] : [calibration]),
       `Moteur : ${session.backend ?? '—'}`,
       `Détection : ${mode.label}`,
       `Orientation : ${angle != null && Number.isFinite(angle) ? angle.toFixed(1) + '°' : '—'} · seuil ${tolerance}°`,
       `Présence acceptée : ${present ? 'oui' : 'non'}`,
-      `Visages : ${result?.faces.length ?? 0} · Corps : ${result?.poses.length ?? 0}`,
+      calibrated === undefined
+        ? `Visages : ${result?.faces.length ?? 0} · Corps : ${result?.poses.length ?? 0}`
+        : `Silhouettes : ${people?.points.length ?? 0}`,
       `Calcul : ${result ? result.inferenceMs.toFixed(1) + ' ms' : '—'}`,
       `Cadence cible : ${session.interval ? (1000 / session.interval).toFixed(1) + ' analyses/s' : '—'}`,
       `Dernière capture analysée : ${result ? Math.round(now - capturedAt) + ' ms' : '—'}`,

@@ -44,7 +44,8 @@ const score = createScore(notice);
 const settings = createSettings({
   onChange(key) {
     movie.loop = settings.config.settings.loop;
-    if (key === 'mode' && session.stage !== 'inactive') startCamera();
+    if (key === 'mode' || key === 'anchor')
+      session.configure(settings.config.mode, settings.config.settings.anchor);
     else if (key === 'zones' || key === 'angle') session.invalidate();
   },
   onFiles(kind, files) {
@@ -66,7 +67,7 @@ const session = createCamera(camera, {
   onResult(result, timestamp) {
     const config = settings.config;
     if (modes[config.mode].usesZones) {
-      result.occupancy = occupancy(result, config);
+      result.occupancy = occupancy(result, config, config.settings.anchor);
       result.found = result.occupancy.count > 0;
     }
     presence.observe(result, timestamp, performance.now(), config.mode, config.settings.angle);
@@ -93,10 +94,11 @@ const session = createCamera(camera, {
 function startCamera() {
   if (!render) return;
   lastError = null;
-  void session.start(settings.config.mode);
+  void session.start(settings.config.mode, settings.config.settings.anchor);
 }
 start.onclick = startCamera;
 stop.onclick = () => session.stop();
+$('recalibrate').onclick = () => session.recalibrate();
 document.addEventListener('visibilitychange', session.invalidate);
 let resumeCamera = false;
 window.addEventListener('pagehide', () => {
