@@ -20,6 +20,7 @@ const stop = $('stop', HTMLButtonElement);
 const presence = new Presence();
 let render: ReturnType<typeof createRenderer> | null = null;
 let lastError: string | null = null;
+let nextStatus = 0;
 let cameraMessage = $('message').textContent;
 
 function notice(message: string | null) {
@@ -69,6 +70,8 @@ const session = createCamera(camera, {
     if (modes[config.mode].usesZones) {
       result.occupancy = occupancy(result, config, config.settings.anchor);
       result.found = result.occupancy.count > 0;
+      // Refresh counts on the next paint, even for brief crossings.
+      nextStatus = 0;
     }
     presence.observe(result, timestamp, performance.now(), config.mode, config.settings.angle);
     debug.draw(presence.result);
@@ -153,7 +156,6 @@ film.addEventListener('webglcontextlost', event => {
   disableRenderer('Contexte WebGL perdu. Rechargez la page.');
 });
 
-let nextStatus = 0;
 function tick(now: number) {
   if (!render) return;
   if (!document.hidden) {

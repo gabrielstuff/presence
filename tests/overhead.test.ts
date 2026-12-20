@@ -63,3 +63,23 @@ await test('ceiling rejects speckles, stripes and isolated flashes', () => {
   assert.deepEqual(engine.scan(scene([[100, 40]])), []);
   assert.deepEqual(engine.scan(floor), []);
 });
+
+await test('two fast visitors remain counted across skipped frames in a narrow field of view', () => {
+  const engine = calibrated();
+  const crossing = (y: number) =>
+    engine.scan(
+      scene([
+        [35, y],
+        [125, height - y],
+      ]),
+    );
+  assert.deepEqual(crossing(12), []);
+  for (const y of [42, 80, 108]) {
+    const points = crossing(y).sort((a, b) => a.x - b.x);
+    assert.deepEqual(points, [
+      { x: 35 / width, y: y / height },
+      { x: 125 / width, y: (height - y) / height },
+    ]);
+  }
+  assert.deepEqual(engine.scan(scene()), []);
+});

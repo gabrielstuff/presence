@@ -147,7 +147,9 @@ export function createOverhead(width: number, height: number) {
     // and isolated fragments without dropping stationary visitors.
     const confirmed = candidates.filter(p => {
       let nearest = -1;
-      let radius = 0.2;
+      // A person can cross a narrow doorway in under a second. Allow for
+      // skipped camera frames without confirming two regions from one.
+      let radius = 0.4;
       for (const [index, q] of previous.entries()) {
         const distance = Math.hypot(p.x - q.x, p.y - q.y);
         if (distance < radius) {
