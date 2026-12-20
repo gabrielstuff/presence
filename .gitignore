@@ -1,4 +1,8 @@
 
 node_modules/
+build/
+.wrangler/
+.dev.vars*
+.env*
 tests/fixtures/
 .openai/

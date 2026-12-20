@@ -29,11 +29,26 @@ function setupVideoQuad(gl) {
     gl,
     gl.FRAGMENT_SHADER,
     `
-    precision mediump float;
+    precision highp float;
     varying mediump vec2 uv;
     uniform sampler2D frame;
+    uniform float grain;
+    // The demo stores a smooth density field. Reconstruct the dots at
+    // display resolution so the video codec never has to encode noise.
+    float speckle(vec2 p) {
+      vec3 h = fract(vec3(p.xyx) * vec3(0.1031,0.1030,0.0973));
+      h += dot(h,h.yzx + 33.33);
+      return fract((h.x + h.y)*h.z);
+    }
     void main() {
-      gl_FragColor = texture2D(frame, uv);
+      vec4 color = texture2D(frame, uv);
+      if (grain >= 0.0) {
+        float n = speckle(floor(gl_FragCoord.xy)+grain);
+        float value = max(0., color.r - .005);
+        float brightness = smoothstep(0.0, .052, value * 1.055 - pow(n,1.38));
+        color.rgb = vec3(mix(value * .2, .30 + value * .5 + .55 * fract(15.7*n), brightness));
+      }
+      gl_FragColor = color;
     }`,
   );
   gl.attachShader(program, vertex);
@@ -62,6 +77,7 @@ function setupVideoQuad(gl) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.clearColor(0, 0, 0, 1);
+  return gl.getUniformLocation(program, 'grain');
 }
 
 export function createRenderer(canvas, movie) {
@@ -73,7 +89,7 @@ export function createRenderer(canvas, movie) {
     powerPreference: 'low-power',
   });
   if (!gl) throw new Error('WebGL est indisponible dans ce navigateur.');
-  setupVideoQuad(gl);
+  const grain = setupVideoQuad(gl);
 
   let textureWidth = 0;
   let textureHeight = 0;
@@ -124,11 +140,18 @@ export function createRenderer(canvas, movie) {
       frameReady = false;
     }
 
-    const scale = Math.min(canvas.width / textureWidth, canvas.height / textureHeight);
+    // Only crop the abstract demo on narrow displays. Always preserve the artist’s entire frame.
+    const scale = movie.hasAttribute('data-demo')
+      ? Math.min(
+          canvas.height / textureHeight,
+          Math.max(canvas.width / textureWidth, (canvas.height * 0.72) / textureHeight),
+        )
+      : Math.min(canvas.width / textureWidth, canvas.height / textureHeight);
     const width = Math.round(textureWidth * scale);
     const height = Math.round(textureHeight * scale);
     gl.viewport((canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(grain, movie.hasAttribute('data-demo') ? Math.floor(lastTime * 24) : -1);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
 }

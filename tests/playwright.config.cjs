@@ -1,8 +1,8 @@
 const { defineConfig } = require('@playwright/test');
+const path = require('node:path');
 
 const port = 18765;
 const baseURL = `http://127.0.0.1:${port}`;
-const python = process.platform === 'win32' ? 'py' : 'python3';
 
 module.exports = defineConfig({
   testMatch: '**/*.spec.cjs',
@@ -12,9 +12,9 @@ module.exports = defineConfig({
   expect: { timeout: 10_000 },
   use: { baseURL, screenshot: 'only-on-failure' },
   webServer: {
-    command: `${python} -m http.server ${port} --bind 127.0.0.1 --directory ../dist`,
+    cwd: path.resolve(__dirname, '..'),
+    command: `npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`,
     url: baseURL,
-    stderr: 'ignore',
   },
   projects: [
     {

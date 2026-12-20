@@ -7,11 +7,9 @@ const stamp = seconds => {
 export function createPlayer(movie, { onLoad, onNotice }) {
   const authorize = document.getElementById('authorize');
   const seek = document.getElementById('seek');
-  const loop = document.getElementById('loop');
-  const sound = document.getElementById('sound');
-  const file = document.getElementById('file');
   const placeholder = document.getElementById('placeholder');
   let fileUrl;
+  let download;
   let pending;
   let wanted = false;
   let blocked = false;
@@ -20,7 +18,7 @@ export function createPlayer(movie, { onLoad, onNotice }) {
     wanted = shouldPlay;
     const hideRetry = !wanted || !blocked;
     if (authorize.hidden !== hideRetry) authorize.hidden = hideRetry;
-    if (!wanted || movie.error) {
+    if (!wanted || movie.error || !fileUrl) {
       pending = null;
       if (!movie.paused) movie.pause();
       return;
@@ -46,18 +44,43 @@ export function createPlayer(movie, { onLoad, onNotice }) {
     sync(wanted);
   }
 
-  function load(selected) {
+  async function load(selected) {
     sync(false);
     onNotice(null);
     blocked = false;
-    if (fileUrl) URL.revokeObjectURL(fileUrl);
-    fileUrl = selected && URL.createObjectURL(selected);
-    document.getElementById('filename').textContent = selected?.name ?? 'Vidéo de test';
+    download?.abort();
+    if (fileUrl) {
+      URL.revokeObjectURL(fileUrl);
+      fileUrl = undefined;
+      movie.removeAttribute('src');
+      movie.load();
+    }
+    movie.toggleAttribute('data-demo', !selected);
+    document.getElementById('filename').textContent = selected?.name ?? 'Dérive';
+    document.getElementById('edition').textContent = selected ? 'Film local' : 'Film d’essai';
     placeholder.hidden = false;
-    // Register once per source. Repeated media events must not restart a
-    // stopped camera. Do not wait for decoded frames on mobile.
-    movie.addEventListener('loadstart', onLoad, { once: true });
-    movie.src = fileUrl ?? './demo.mp4';
+    // Ask while the file is selected, even if Safari defers video events.
+    onLoad();
+    let source = selected;
+    if (!source) {
+      // Workers Static Assets serves full responses. Give Safari a seekable
+      // blob for this small demo, without ever buffering the artist's files.
+      download = new AbortController();
+      const { signal } = download;
+      try {
+        const response = await fetch(new URL('./demo.mp4', import.meta.url).href, { signal });
+        if (!response.ok) throw Error();
+        source = await response.blob();
+        if (signal.aborted) return;
+      } catch {
+        if (signal.aborted) return;
+        placeholder.hidden = true;
+        onNotice('Film d’essai indisponible. Recharge la page ou choisis une vidéo.');
+        return;
+      }
+    }
+    fileUrl = URL.createObjectURL(source);
+    movie.src = fileUrl;
   }
 
   movie.onloadeddata = () => {
@@ -69,33 +92,24 @@ export function createPlayer(movie, { onLoad, onNotice }) {
     onNotice('Format illisible. Essayez un MP4 H.264 avec audio AAC.');
   };
   authorize.onclick = retry;
-  sound.onchange = () => {
-    movie.muted = !sound.checked;
-    retry();
-  };
-  movie.loop = loop.checked;
-  loop.onchange = () => {
-    movie.loop = loop.checked;
-  };
-  document.getElementById('choose').onclick = () => file.click();
-  file.onchange = () => {
-    if (file.files[0]) load(file.files[0]);
-    file.value = '';
-  };
   seek.oninput = () => {
     if (Number.isFinite(movie.duration)) movie.currentTime = (movie.duration * seek.valueAsNumber) / 100;
   };
 
   function updateTimeline() {
-    document.getElementById('badge').textContent = movie.paused ? 'EN PAUSE' : 'EN LECTURE';
-    document.getElementById('time').textContent = stamp(movie.currentTime) + ' / ' + stamp(movie.duration);
-    if (movie.duration > 0 && document.activeElement !== seek) {
-      seek.value = (movie.currentTime / movie.duration) * 100;
-    }
+    const badge = document.getElementById('badge');
+    badge.textContent = movie.ended ? 'Fin du film' : movie.paused ? 'En pause' : 'En lecture';
+    badge.classList.toggle('playing', !movie.paused);
+    document.getElementById('time').textContent = stamp(movie.currentTime);
+    document.getElementById('duration').textContent = stamp(movie.duration);
+    const pct = movie.duration > 0 ? (movie.currentTime / movie.duration) * 100 : 0;
+    if (!seek.matches(':active')) seek.value = pct;
+    seek.style.setProperty('--pos', seek.value + '%');
   }
 
   return {
     load,
+    retry,
     sync,
     updateTimeline,
     get blocked() {

@@ -2,96 +2,220 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content="Une vidéo qui joue quand vous êtes devant la caméra." />
-    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="Présence, un film qui s’anime au rythme des visiteurs. Une installation interactive dans le navigateur."
+    />
+    <link rel="icon" href="./presence.svg" />
     <title>Présence</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <main>
-      <header>
-        <h1>Présence</h1>
-        <button id="share">Partager</button>
-      </header>
-      <div id="screen">
-        <canvas id="film" aria-label="Vidéo"></canvas>
-        <div id="placeholder"><p>Chargement de la vidéo…</p></div>
-        <span id="badge">EN PAUSE</span>
-        <section id="debug" hidden aria-label="Debug et réglages">
-          <div class="debugHead">
-            <strong>Debug</strong>
-            <button id="closeDebug" aria-label="Fermer le debug">Fermer</button>
+    <main id="screen">
+      <canvas id="film" aria-label="Film interactif"></canvas>
+      <div id="placeholder">Chargement du film…</div>
+      <div class="chrome">
+        <header>
+          <h1><img src="./presence.svg" alt="" width="34" height="34" />Présence</h1>
+          <button id="share" aria-label="Partager le lien" title="Partager le lien">
+            <svg viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3.5v11h17V10H19" /></svg>
+          </button>
+          <button
+            id="toggleDebug"
+            class="pill"
+            aria-expanded="false"
+            aria-controls="debug"
+            title="Réglages et diagnostic (Espace)"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+              <circle cx="8.5" cy="7" r="2.5" />
+              <circle cx="15.5" cy="17" r="2.5" />
+            </svg>
+            Réglages
+          </button>
+        </header>
+        <div class="status">
+          <div class="line">
+            <span id="signal"></span>
+            <span id="message" role="status">Demande d’accès à la caméra…</span>
+            <span id="presence" hidden></span>
+            <button
+              id="stop"
+              class="icon"
+              hidden
+              disabled
+              aria-label="Arrêter la caméra"
+              title="Arrêter la caméra"
+            >
+              <svg viewBox="0 0 24 24">
+                <rect x="2" y="6" width="13" height="12" rx="2" />
+                <path d="m15 10 7-4v12l-7-4" />
+              </svg>
+            </button>
+            <button id="start" hidden>Réessayer</button>
+            <details id="cameraHelp" hidden>
+              <summary aria-label="Aide caméra">?</summary>
+              <section>
+                <p>
+                  Dans Safari sur iPhone, ouvre le menu de la page, puis Réglages du site web → Caméra →
+                  Autoriser.
+                </p>
+                <a id="openDirect" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet ↗</a>
+                <a href="camera-test.html">Tester la caméra seule ↗</a>
+              </section>
+            </details>
           </div>
-          <div class="camera">
-            <canvas id="cameraPreview"></canvas>
-            <div id="cameraHint">Caméra arrêtée</div>
+          <button id="authorize" class="pill" hidden>Autoriser la lecture</button>
+        </div>
+        <div id="shareFallback" hidden>
+          <label for="shareUrl">Lien du lecteur</label>
+          <input id="shareUrl" readonly />
+          <button id="closeShare" aria-label="Fermer">×</button>
+        </div>
+        <footer>
+          <div class="caption">
+            <div class="work">
+              <span class="overline" id="edition">Film d’essai</span>
+              <div id="filename" dir="auto">Dérive</div>
+            </div>
+            <button id="choose" aria-label="Choisir une vidéo" title="Choisir une vidéo">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 19V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v2M3 20l3-9h16l-3 9z" />
+              </svg>
+            </button>
+            <span id="badge" class="overline">En pause</span>
           </div>
-          <label class="setting" for="mode">Détection</label>
-          <select id="mode"></select>
-          <p id="modeHint" class="hint"></p>
-          <div id="angleSettings" hidden>
-            <label class="setting" for="angle">
-              Tolérance
-              <output id="angleValue"></output>
-            </label>
-            <input id="angle" type="range" min="5" max="60" step="1" value="25" />
+          <div class="transport">
+            <span id="time">00:00</span>
+            <div class="track">
+              <input
+                id="seek"
+                type="range"
+                min="0"
+                max="100"
+                step="any"
+                value="0"
+                aria-label="Position dans le film"
+              />
+            </div>
+            <span id="duration">00:00</span>
+            <button id="sound" aria-label="Activer le son" title="Son" aria-pressed="false">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 9h4l5-4v14l-5-4H3z" />
+                <path class="off" d="m16 10 5 5m0-5-5 5" />
+                <path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12" />
+              </svg>
+            </button>
+            <button id="fullscreen" aria-label="Plein écran" title="Plein écran">
+              <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></svg>
+            </button>
           </div>
-          <label class="setting" for="delay">
-            Délai avant pause
-            <output id="delayValue"></output>
-          </label>
-          <input id="delay" type="range" min="0" max="3" step="0.1" value="0.8" />
-          <label class="check">
-            <input id="loop" type="checkbox" checked />
-            Boucle
-          </label>
-          <pre id="metrics"></pre>
-        </section>
+        </footer>
       </div>
-      <input id="seek" type="range" min="0" max="100" value="0" aria-label="Position dans la vidéo" />
-      <div class="toolbar">
-        <button id="start" class="primary" hidden></button>
-        <button id="stop" hidden disabled>Arrêter</button>
-        <button id="choose">Changer la vidéo</button>
-        <input id="file" type="file" accept="video/*" hidden />
-        <label class="check">
-          <input id="sound" type="checkbox" />
-          Son
-        </label>
-        <button id="fullscreen">Plein écran</button>
-        <button id="authorize" hidden>Autoriser la lecture</button>
-      </div>
-      <div class="status">
-        <p id="message" role="status" aria-live="polite">
-          Chargement de la vidéo et demande d’accès à la caméra…
-        </p>
-        <span id="presence" hidden></span>
-      </div>
-      <section id="cameraHelp" hidden>
-        <p>Safari : menu de la page → Réglages du site web → Caméra → Demander ou Autoriser.</p>
-        <a id="openDirect" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet</a>
-        ·
-        <a href="camera-test.html">Tester la caméra seule</a>
+      <button id="exit" aria-label="Quitter le plein écran">×</button>
+      <section id="debug" hidden aria-label="Réglages et diagnostic">
+        <div class="atelier">
+          <header>
+            <h2>Réglages</h2>
+            <span class="saved" id="saved" role="status"></span>
+            <button id="closeDebug" class="pill">Retour au film <span>×</span></button>
+          </header>
+          <div class="columns">
+            <div class="view">
+              <div class="line between">
+                <h3>Caméra</h3>
+                <label class="switch">Utiliser les zones <input type="checkbox" id="useZones" /></label>
+              </div>
+              <div class="camera">
+                <div id="frame">
+                  <canvas id="cameraPreview" width="640" height="480"></canvas>
+                  <div id="cameraHint">Caméra arrêtée</div>
+                  <svg id="zones" viewBox="0 0 1000 1000" preserveAspectRatio="none" hidden></svg>
+                </div>
+              </div>
+              <div class="line between previewBar">
+                <span id="counts" class="overline"></span>
+                <button id="cameraAction"></button>
+              </div>
+              <div id="zoneTools" hidden>
+                <div class="line tools">
+                  <button id="editWait" class="pill">Attente</button>
+                  <button id="editPlay" class="pill">Interaction</button>
+                  <button id="redraw">Retracer</button>
+                  <div id="draftTools" hidden>
+                    <button id="undoPoint">Retirer un point</button>
+                    <button id="cancelDraw">Annuler</button>
+                    <button id="finishDraw">Valider</button>
+                  </div>
+                </div>
+                <p id="zoneHint"></p>
+              </div>
+              <p id="modeHint"></p>
+            </div>
+            <div class="options">
+              <div id="crowdSettings" hidden>
+                <div class="line between">
+                  <h3>Foule</h3>
+                  <div class="counter">
+                    <button id="minus" aria-label="Une personne de moins">−</button>
+                    <output id="crowd"></output>
+                    <button id="plus" aria-label="Une personne de plus">+</button>
+                  </div>
+                </div>
+                <p id="crowdHint"></p>
+              </div>
+              <h3>Médias</h3>
+              <div id="media">
+                <input id="file" type="file" accept="video/*" hidden />
+                <input id="voice" type="file" accept="audio/*" hidden />
+                <input id="bass" type="file" accept="audio/*" multiple hidden />
+              </div>
+              <p id="mediaNotice" role="status"></p>
+              <p>Les fichiers restent sur cet appareil. Après rechargement, sélectionne-les à nouveau.</p>
+              <details id="advanced">
+                <summary>Réglages avancés</summary>
+                <label
+                  >Détection
+                  <select id="mode"></select
+                ></label>
+                <div id="angleSettings" hidden></div>
+                <div id="rhythm" hidden></div>
+                <div id="timing"></div>
+                <label>Boucle vidéo <input type="checkbox" id="loop" /></label>
+                <label
+                  >Composition
+                  <select id="mix"></select
+                ></label>
+                <label
+                  >Son à l’entrée
+                  <select id="restart"></select
+                ></label>
+                <details>
+                  <summary>Diagnostic</summary>
+                  <pre id="metrics"></pre>
+                </details>
+              </details>
+              <div class="line files">
+                <button id="export" class="pill">Exporter en JSON ↓</button>
+                <button id="import">Importer ↑</button>
+                <input type="file" id="json" accept=".json,application/json" hidden />
+              </div>
+              <p id="configNote" role="status">Le fichier contient les réglages et les noms des médias.</p>
+            </div>
+          </div>
+        </div>
       </section>
-      <footer>
-        <span id="filename"></span>
-        <span id="time"></span>
-        <button id="toggleDebug" aria-expanded="false" aria-controls="debug">Debug · Espace</button>
-      </footer>
-      <div id="shareFallback" hidden>
-        <label for="shareUrl">Lien à partager</label>
-        <input id="shareUrl" readonly />
-      </div>
     </main>
     <video id="camera" class="texture-source" muted playsinline></video>
     <video id="source" muted playsinline preload="auto" class="texture-source"></video>
     <script>
       setTimeout(function () {
-        if (!window.presenceAppReady) {
+        if (!window.presenceAppReady)
           document.getElementById('message').textContent =
             'L’interface n’a pas démarré. Rechargez la page dans Safari ou Chrome.';
-        }
       }, 12000);
     </script>
     <script type="module" src="app.js"></script>

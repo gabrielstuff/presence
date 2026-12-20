@@ -1,6 +1,6 @@
 import { faceAngle, hasPresence, modes } from './presence-policy.mjs';
 
-export const VERSION = '1.2.3';
+export const VERSION = '1.5.0';
 const base = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION}`;
 const models = 'https://storage.googleapis.com/mediapipe-models';
 
@@ -69,9 +69,13 @@ const tasks = {
 
 export async function createDetector(modeId, vision) {
   if (!Object.hasOwn(modes, modeId)) throw Error(`Mode de détection inconnu : ${modeId}`);
-  vision ??= await import(`${base}/vision_bundle.mjs`);
+  vision ??= await import(/* @vite-ignore */ `${base}/vision_bundle.mjs`);
   const files = await vision.FilesetResolver.forVisionTasks(`${base}/wasm`);
-  const steps = modes[modeId].tasks.map(key => tasks[key]);
+  const mode = modes[modeId];
+  const steps = mode.tasks.map(key => ({
+    ...tasks[key],
+    options: { ...tasks[key].options, ...mode.options?.[key] },
+  }));
   return build(steps, vision, files, 'GPU').catch(() => build(steps, vision, files, 'CPU'));
 }
 

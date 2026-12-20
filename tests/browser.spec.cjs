@@ -63,7 +63,7 @@ for (const { initial, alternate, photo } of [
       const presence = page.locator('#presence');
       await expect(page.locator('#mode')).toHaveValue(initial);
       await expect(presence).toBeVisible({ timeout: 60_000 });
-      await expect(presence).toHaveText('Absente');
+      await expect(presence).toHaveText('En attente');
       await expect(movie).toHaveJSProperty('paused', true);
       expect(await position()).toBe(0);
 
@@ -75,7 +75,7 @@ for (const { initial, alternate, photo } of [
         window.personVisible = false;
       });
       await expect(movie).toHaveJSProperty('paused', true);
-      await expect(presence).toHaveText('Absente');
+      await expect(presence).toHaveText('En attente');
       const pausedAt = await position();
       await page.evaluate(() => {
         window.personVisible = true;
@@ -84,6 +84,7 @@ for (const { initial, alternate, photo } of [
 
       if (mobile) {
         await page.locator('#toggleDebug').tap();
+        await page.locator('#advanced > summary').tap();
         await expect(page.locator('#angleSettings')).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await page.locator('#angle').fill('5');
@@ -104,6 +105,7 @@ for (const { initial, alternate, photo } of [
       expect(await page.evaluate(() => window.track.readyState)).toBe('ended');
 
       await page.locator('#toggleDebug').click();
+      if (!(await page.locator('#mode').isVisible())) await page.locator('#advanced > summary').click();
       await page.selectOption('#mode', alternate);
       await expect(page.locator('#angleSettings')).toBeHidden();
       await page.locator('#closeDebug').click();
@@ -197,7 +199,8 @@ test.describe('Chrome', () => {
     await expect(page.locator('#cameraHelp')).toBeVisible();
     await page.keyboard.press('Space');
     await expect(page.locator('#debug')).toBeVisible();
-    await page.locator('#delay').press('Space');
+    await page.locator('#advanced > summary').click();
+    await page.locator('#pause').press('Space');
     await expect(page.locator('#debug')).toBeVisible();
     await page.locator('#closeDebug').click();
     const screen = page.locator('#screen');
@@ -218,36 +221,31 @@ test.describe('Chrome', () => {
 
 test('late models and frames cannot affect the current camera after a restart or mute', async ({ page }) => {
   await installCamera(page, 'portrait.jpg');
-  // Delay only the model and its first result so that cancellation is deterministic.
+  // Keep the real camera and inference sessions. Control only the worker replies.
   await page.addInitScript(() => {
-    window.Worker = undefined;
-  });
-  await page.route('**/detector.js', route =>
-    route.fulfill({
-      contentType: 'text/javascript',
-      body: `
-      export const VERSION = 'test';
-      window.closedModels = [];
-      let count = 0;
-      export async function createDetector() {
-        const id = ++count;
-        if (id === 1) await new Promise(resolve => { window.finishOld = resolve; });
-        return {
-          delegate: 'test',
-          close() { window.closedModels.push(id); },
-          detect() {
-            return new Promise(resolve => {
-              window.nextFrame = () => resolve({
-                found: true, inferenceMs: 1, faces: [{}], poses: [],
-                width: 640, height: 480,
-              });
-            });
-          }
-        };
+    window.closedWorkers = new Set();
+    let count = 0;
+    window.Worker = class {
+      id = ++count;
+      postMessage({ type, bitmap }) {
+        if (type === 'init') {
+          const ready = () => this.onmessage({ data: { type: 'ready', delegate: 'test' } });
+          if (this.id === 1) window.finishOld = ready;
+          else ready();
+          return;
+        }
+        const { width, height } = bitmap;
+        bitmap.close();
+        window.nextFrame = () =>
+          this.onmessage({
+            data: { type: 'result', found: true, inferenceMs: 1, faces: [{}], poses: [], width, height },
+          });
       }
-    `,
-    }),
-  );
+      terminate() {
+        window.closedWorkers.add(this.id);
+      }
+    };
+  });
   await page.goto('/');
   await page.waitForFunction(() => window.finishOld !== undefined);
   await page.locator('#stop').click();
@@ -260,10 +258,10 @@ test('late models and frames cannot affect the current camera after a restart or
     window.stale();
   });
   await page.waitForFunction(() => window.nextFrame !== window.stale);
-  expect(await page.evaluate(() => window.closedModels)).toEqual([1]);
+  expect(await page.evaluate(() => [...window.closedWorkers])).toEqual([1]);
   await expect(page.locator('#source')).toHaveJSProperty('paused', true);
   await page.evaluate(() => window.nextFrame());
   await expect(page.locator('#source')).toHaveJSProperty('paused', false);
   await page.locator('#stop').click();
-  expect(await page.evaluate(() => window.closedModels)).toEqual([1, 2]);
+  expect(await page.evaluate(() => [...window.closedWorkers])).toEqual([1, 2]);
 });

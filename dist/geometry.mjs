@@ -1,0 +1,53 @@
+export const MAX_POINTS = 24;
+const MIN_AREA = 0.005; // Half a percent of the camera frame.
+
+function coordinate(n) {
+  return Number.isFinite(n) && n >= 0 && n <= 1;
+}
+
+function inFrame(point) {
+  return Array.isArray(point) && point.length === 2 && coordinate(point[0]) && coordinate(point[1]);
+}
+
+function side([x, y], [u, v], [a, b]) {
+  const cross = (u - x) * (b - y) - (v - y) * (a - x);
+  return Math.abs(cross) < 1e-10 ? 0 : Math.sign(cross);
+}
+
+// Non-neighbouring edges must neither cross nor touch, including collinear overlaps.
+function intersect(a, b, c, d) {
+  for (const axis of [0, 1]) {
+    if (
+      Math.max(a[axis], b[axis]) < Math.min(c[axis], d[axis]) ||
+      Math.max(c[axis], d[axis]) < Math.min(a[axis], b[axis])
+    )
+      return false;
+  }
+  return side(a, b, c) * side(a, b, d) <= 0 && side(c, d, a) * side(c, d, b) <= 0;
+}
+
+export function polygonError(points) {
+  if (!Array.isArray(points) || points.length < 3 || points.length > MAX_POINTS) return 'count';
+  const n = points.length;
+  for (const point of points) if (!inFrame(point)) return 'bounds';
+  for (let i = 0; i < n; i++) {
+    const [x, y] = points[i],
+      [u, v] = points[(i + 1) % n];
+    if (x === u && y === v) return 'duplicate';
+  }
+  let twiceArea = 0;
+  for (let i = 0; i < n; i++) {
+    const a = points[i];
+    const b = points[(i + 1) % n];
+    twiceArea += a[0] * b[1] - a[1] * b[0];
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      if (intersect(a, b, points[j], points[(j + 1) % n])) return 'crossing';
+    }
+  }
+  return Math.abs(twiceArea) < 2 * MIN_AREA ? 'area' : null;
+}
+
+export function validPolygon(points) {
+  return polygonError(points) === null;
+}

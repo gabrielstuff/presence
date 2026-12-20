@@ -1,54 +1,56 @@
 # Présence
 
-Lecteur vidéo WebGL piloté par la caméra. La démo démarre en pause et demande l’accès à la caméra dès son chargement. Sur ordinateur, un visage ou un corps suffit pour lancer la lecture. Sur mobile, le visage doit être orienté vers l’écran. La détection estime l’orientation de la tête, sans suivre les yeux.
+Lecteur vidéo WebGL piloté par la caméra. Le film d’essai *Dérive* s’ouvre en pause et demande la caméra immédiatement. Sur ordinateur, un visage ou un corps suffit. Sur mobile, le visage doit être orienté vers l’écran, avec une tolérance de 25° par défaut. La détection estime l’orientation de la tête.
 
-## Lancer en local
+[Essayer Présence](https://presence-cinema-1122.gabrielstuff.chatgpt.site/) · [Déployer avec Cloudflare Workers Builds](DEPLOY.md)
 
-Depuis la racine du dépôt, avec Python 3, lancer le serveur puis ouvrir [localhost:8765](http://localhost:8765).
+## Régler une installation
 
-```sh
-python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
-```
+1. Ouvrir **Réglages** ou appuyer sur **Espace**. L’aperçu montre le champ de la caméra dans le sens de la capture. Placer la caméra de façon à voir les pieds des visiteurs.
+2. Activer **Utiliser les zones**. Choisir **Attente** ou **Interaction** et déplacer les points directement sur l’image. Pour remplacer un contour, choisir **Retracer**, poser de 3 à 24 points dans l’ordre, puis **Valider**.
+3. Vérifier les compteurs en traversant l’espace. L’attente hachurée est prioritaire en cas de chevauchement. Seules les personnes en interaction déclenchent le film. La position des pieds dans le cadre détermine la zone. Si la caméra bouge, vérifier à nouveau les contours.
+4. Ajuster **Foule** avec les boutons − et +. À partir du nombre choisi, l’accélération est maximale. Le modèle recherche jusqu’à 12 silhouettes. Des pieds cachés ou trop petits peuvent fausser le compte.
+5. Dans **Médias**, choisir une vidéo, une voix et éventuellement plusieurs pistes de contrebasse. Le sélecteur à côté du titre du film permet aussi de changer la vidéo. Préférer un MP4 H.264 avec audio AAC pour Safari et Chrome.
+6. Revenir au film et passer en plein écran pour masquer les commandes. **Échap** ou un toucher en haut à droite permet d’en sortir.
 
-Sous Windows, remplacer `python3` par `py`. Les fichiers de `dist/` sont les sources directement servies par le navigateur. Aucune compilation nécessaire. Pour un autre appareil, servir ce dossier en HTTPS.
+En mode installation, la vitesse augmente progressivement de 10 % à 100 % en 18 secondes pour une personne, en 6 secondes à partir de trois personnes. Le film reste sur sa dernière image après 0,8 seconde d’absence. À la prochaine entrée, il reprend à vitesse lente. Les **Réglages avancés** permettent de modifier ces valeurs, la boucle, le mode de détection, la tolérance du visage et le mixage.
 
-La vidéo locale et les images de la caméra restent dans le navigateur. Une connexion Internet permet de charger MediaPipe depuis jsDelivr et les modèles depuis Google. **Partager** copie ou envoie le lien du lecteur avec sa démo. Le fichier choisi sur l’appareil reste local.
+Les familles de sons alternent à chaque visite par défaut. Les contrebasses entrent progressivement dans le mix selon l’ordre des fichiers. Les pistes tournent à leur vitesse d’origine avec une option de reprise ou de redémarrage. La synchronisation est approximative. Le navigateur peut demander un geste pour activer le son.
 
-## Utilisation
+## Sauvegarde et partage
 
-- **Changer la vidéo** permet de choisir un fichier local. Pour Safari et Chrome, privilégier MP4 H.264 avec audio AAC.
-- **Debug** ou **Espace** affiche l’aperçu caméra, le diagnostic et les réglages. Pour changer de mode, arrêter la caméra, sélectionner le mode puis la réactiver.
-- **Arrêter** coupe la caméra et suspend la lecture, même si le navigateur attend encore une autorisation.
-- Si le navigateur bloque la demande, le bouton de réessai sollicite la caméra pendant un geste utilisateur. [Le test caméra](dist/camera-test.html) isole la demande native sans WebGL ni MediaPipe.
+Les réglages et les noms de fichiers sont enregistrés dans le navigateur pour cette adresse. Pour changer d’appareil ou de site, choisir **Exporter en JSON**, puis **Importer** sur l’autre appareil. Les médias doivent être sélectionnés à nouveau après rechargement. **Partager** envoie uniquement le lien du lecteur avec sa démo.
 
-## Où modifier le comportement
+Les images de la caméra, le film et les sons restent sur l’appareil. La détection nécessite une connexion pour charger MediaPipe depuis jsDelivr et les modèles depuis Google. Le bouton caméra coupe le flux et suspend la lecture. En cas de refus, vérifier les autorisations du site puis choisir **Réessayer**. Le [test caméra](dist/camera-test.html) isole la demande native.
 
-| Fichier dans `dist/` | Responsabilité |
-| --- | --- |
-| `app.js` | Relier les contrôles, la session et la boucle de rendu |
-| `presence-policy.mjs` | Définir les modes, l’ordre des tâches, les critères de présence et l’angle |
-| `presence.mjs` | Appliquer le délai avant pause et écarter les images trop anciennes |
-| `camera-access.mjs` | Gérer l’autorisation, la durée de vie du flux et la cadence d’analyse |
-| `inference.js`, `detection-worker.js` | Exécuter l’analyse dans un worker avec repli sur le fil principal |
-| `detector.js` | Charger le SDK, le WASM et les modèles, puis normaliser les résultats |
-| `player.js`, `renderer.js` | Piloter la vidéo et afficher ses images dans WebGL |
-| `debug.js` | Afficher les mesures et dessiner l’aperçu annoté |
-| `index.html`, `style.css` | Définir les contrôles, leurs valeurs initiales et la mise en page |
+## Développement
 
-Pour combiner les tâches existantes dans un nouveau mode, ajouter une entrée à `modes` dans `presence-policy.mjs`. Le sélecteur est généré à partir de cette liste. Le détecteur suit l’ordre des tâches et s’arrête à la première présence. Si le mode par défaut est supprimé, le premier mode disponible prend le relais. Conserver au moins un mode. Une tâche qui nécessite un nouveau modèle demande aussi un adaptateur dans `detector.js`.
-
-## Tests
-
-Avec Node.js 20 ou plus récent, lancer les tests unitaires hors ligne avec `npm test`. Ils couvrent les seuils, le délai, les résultats périmés, l’ajout et le retrait de modes ainsi que le nettoyage après un échec d’initialisation.
-
-Pour les tests navigateur, installer Google Chrome et Python 3, puis exécuter les commandes suivantes.
+Utiliser la version de Node indiquée dans [`.node-version`](.node-version). Vite+ est installé par npm.
 
 ```sh
 npm ci
+npm run dev
+```
+
+Ouvrir l’URL locale indiquée. La caméra nécessite HTTPS en dehors de localhost. Les sources se trouvent dans `dist/`. La commande `npm run build` produit `build/`, servi localement par `npm run preview`.
+
+| Module dans `dist/` | Responsabilité |
+| --- | --- |
+| `app.js` | Relier la session, les réglages et le rendu |
+| `presence-policy.mjs`, `presence.mjs` | Définir les modes, l’orientation, l’occupation et le délai de pause |
+| `camera-access.mjs` | Gérer l’autorisation, la durée de vie du flux et la cadence d’analyse |
+| `inference.js`, `detection-worker.js`, `detector.js` | Charger les modèles, analyser dans un worker avec repli sur le fil principal |
+| `config.mjs`, `settings.js` | Définir, afficher, valider, sauvegarder et échanger les réglages |
+| `debug.js`, `zones.js`, `geometry.mjs` | Afficher la caméra et les mesures, tracer et valider les zones |
+| `score.js` | Calculer la vitesse et piloter le mixage des pistes |
+| `player.js`, `renderer.js` | Piloter la vidéo et afficher ses images dans WebGL. Le grain génératif s’applique uniquement à *Dérive* |
+
+## Vérifications
+
+```sh
+npm test
 npx playwright install --with-deps webkit
 npm run test:browser
 ```
 
-Playwright démarre son serveur sur le port 18765. Les photos de test sont téléchargées à la première exécution dans `tests/fixtures/`. Les parcours de lecture passent ces images à MediaPipe via une caméra simulée. Les tests de concurrence contrôlent les réponses tardives. Les contrôles spécifiques aux permissions de Chrome et à la perte de contexte WebGL s’exécutent sous Chrome uniquement.
-
-Utiliser `npm run test:chrome` ou `npm run test:webkit` pour cibler un moteur. WebKit automatisé ne suffit pas à valider le dialogue d’autorisation, la caméra et la lecture avec son sur un iPhone physique.
+Les tests unitaires fonctionnent hors ligne après installation. Les tests navigateur nécessitent Google Chrome, WebKit et un accès aux modèles et photos de référence. Playwright sert le résultat de Vite+ sur le port 18765. Les tests couvrent les autorisations, les réponses tardives, le déplacement de deux personnes, la vitesse, le dessin tactile et le transfert JSON. Utiliser `npm run test:chrome` ou `npm run test:webkit` pour cibler un moteur. Valider aussi sur l’iPhone de diffusion le dialogue natif, le son et les médias réels.
