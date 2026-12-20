@@ -8,7 +8,7 @@ import {
   MAX_VISITORS,
   occupancy,
 } from '../src/composables/presence-policy.ts';
-import { translatePolygon, type Polygon, type Zones } from '../src/composables/geometry.ts';
+import { polygonError, translatePolygon, type Polygon, type Zones } from '../src/composables/geometry.ts';
 
 const zones: Zones = {
   play: [
@@ -48,6 +48,20 @@ await test('a concave contour slides to each camera corner without distortion', 
     }
   }
   assert.deepEqual(translatePolygon(zones.play, -1, 1), zones.play);
+});
+
+await test('moving a zone at the minimum area preserves its validity', () => {
+  const minimum: Polygon = [
+    [0, 0],
+    [0.1, 0],
+    [0.1, 0.05],
+    [0, 0.05],
+  ];
+  assert.equal(polygonError(minimum), null);
+  assert.equal(polygonError(translatePolygon(minimum, 0.5, 0)), null);
+  assert.equal(polygonError(translatePolygon(minimum, 0.6, 0.6)), null);
+  const smaller: Polygon = minimum.map(([x, y]) => [x, y * 0.999]);
+  assert.equal(polygonError(translatePolygon(smaller, 0.6, 0.6)), 'area');
 });
 
 await test('installation uses multiple bodies without requiring any faces', async () => {

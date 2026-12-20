@@ -55,7 +55,8 @@ export function polygonError(points: unknown) {
       if (intersect(a, b, points[j], points[(j + 1) % n])) return 'crossing';
     }
   }
-  return Math.abs(twiceArea) < 2 * MIN_AREA ? 'area' : null;
+  // A translation can introduce rounding error in each edge's area term.
+  return Math.abs(twiceArea) + n * Number.EPSILON < 2 * MIN_AREA ? 'area' : null;
 }
 
 export function validPolygon(points: unknown): points is Polygon {
