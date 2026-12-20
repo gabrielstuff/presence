@@ -1,14 +1,13 @@
 # Déployer Présence sur Cloudflare
 
-Le Worker `presence` sert les fichiers statiques de `build/`. [Wrangler](wrangler.jsonc) déclare le domaine [presence.echo-null.com](https://presence.echo-null.com/). Les sources restent dans `dist/`.
+Le Worker `presence` sert les fichiers statiques de `build/`. [Wrangler](wrangler.jsonc) déclare le domaine [presence.echo-null.com](https://presence.echo-null.com/). Les sources TypeScript restent dans `src/`. Seul le contenu compilé de `build/` est servi.
 
 ## Vérification locale
 
-Utiliser la version de Node.js indiquée dans [`.node-version`](.node-version). Le verrou npm fixe les versions de Vite+ et Wrangler. Aucune installation globale n’est nécessaire.
+Utiliser la version de Node.js indiquée dans [`.node-version`](.node-version). Le verrou npm fixe les versions de TypeScript, de Vite+ et de Wrangler. La compilation lance `npm run check` avant `vp build`. Une erreur de type, de lint, de dépendance entre couches ou de test bloque la publication. Aucune installation globale n’est nécessaire.
 
 ```sh
 npm ci
-npm test
 npm run build
 npm run deploy -- --dry-run
 npm run preview

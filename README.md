@@ -2,7 +2,15 @@
 
 Lecteur vidéo WebGL piloté par la caméra. Le film d’essai *Dérive* s’ouvre en pause et demande la caméra immédiatement. Sur ordinateur, un visage ou un corps suffit. Sur mobile, le visage doit être orienté vers l’écran, avec une tolérance de 25° par défaut. La détection estime l’orientation de la tête.
 
-[Essayer Présence](https://presence-cinema-1122.gabrielstuff.chatgpt.site/) · [Déployer avec Cloudflare Workers Builds](DEPLOY.md)
+## Ouvrir dans Codex Desktop
+
+Copie cette phrase dans une conversation locale.
+
+> Installe et ouvre https://github.com/gabrielstuff/presence sur mon ordinateur. Lis AGENTS.md, vérifie les prérequis, lance npm start et montre-moi le lecteur. Préserve mes fichiers et ne publie rien.
+
+Avec une copie du projet ouverte et Node.js installé, une commande suffit. `npm start` installe les dépendances manquantes, vérifie le projet puis ouvre le lecteur local. Pour arrêter le serveur, utilise **Ctrl+C**.
+
+[Première installation et modifications](doc/DEMARRAGE.md) · [Reprendre le projet](doc/PIO.md) · [Tester en salle](doc/RECETTE.md) · [Essayer Présence](https://presence-cinema-1122.gabrielstuff.chatgpt.site/) · [Déployer avec Cloudflare Workers Builds](DEPLOY.md)
 
 ## Régler une installation
 
@@ -19,38 +27,42 @@ Les familles de sons alternent à chaque visite par défaut. Les contrebasses en
 
 ## Sauvegarde et partage
 
-Les réglages et les noms de fichiers sont enregistrés dans le navigateur pour cette adresse. Pour changer d’appareil ou de site, choisir **Exporter en JSON**, puis **Importer** sur l’autre appareil. Les médias doivent être sélectionnés à nouveau après rechargement. **Partager** envoie uniquement le lien du lecteur avec sa démo.
+Les réglages et les noms de fichiers sont enregistrés dans le navigateur pour cette adresse. En cas d’erreur de sauvegarde ou de modification dans un autre onglet, exporter en JSON avant de recharger. Pour changer d’appareil ou de site, choisir **Exporter en JSON**, puis **Importer** sur l’autre appareil. Les médias doivent être sélectionnés à nouveau après rechargement. **Partager** envoie uniquement le lien du lecteur avec sa démo.
 
-Les images de la caméra, le film et les sons restent sur l’appareil. La détection nécessite une connexion pour charger MediaPipe depuis jsDelivr et les modèles depuis Google. Le bouton caméra coupe le flux et suspend la lecture. En cas de refus, vérifier les autorisations du site puis choisir **Réessayer**. Le [test caméra](dist/camera-test.html) isole la demande native.
+Les images de la caméra, le film et les sons restent sur l’appareil. La détection charge le module MediaPipe compilé avec le site, WebAssembly depuis jsDelivr et les modèles depuis Google. [MediaPipe indique](https://github.com/google-ai-edge/mediapipe#privacy-notice) que ses API transmettent aussi à Google des mesures d’utilisation et de performance. Le bouton caméra coupe le flux et suspend la lecture. En cas de refus, vérifier les autorisations du site puis choisir **Réessayer**. Le [test caméra](https://presence-cinema-1122.gabrielstuff.chatgpt.site/camera-test.html) isole la demande native.
 
 ## Développement
 
-Utiliser la version de Node indiquée dans [`.node-version`](.node-version). Vite+ est installé par npm.
+Utiliser la version de Node indiquée dans [`.node-version`](.node-version). L’application, le worker, les tests et la configuration Vite+ sont écrits en TypeScript strict. Les [consignes de contribution](AGENTS.md) précisent les règles du projet.
 
 ```sh
-npm ci
-npm run dev
+npm start
 ```
 
-Ouvrir l’URL locale indiquée. La caméra nécessite HTTPS en dehors de localhost. Les sources se trouvent dans `dist/`. La commande `npm run build` produit `build/`, servi localement par `npm run preview`.
+Pour préparer un dossier vierge sans lancer le serveur, utiliser `npm run setup`. Pour reprendre le développement avec les dépendances installées, utiliser `npm run dev` et ouvrir l’URL indiquée. La caméra nécessite HTTPS en dehors de localhost. Vite+ sert les sources de [`src/`](src/) à partir de [`vite.config.ts`](vite.config.ts). La commande `npm run build` vérifie les types, les règles de lint, les dépendances entre couches et les tests unitaires avant de produire `build/`. Utiliser `npm run preview` pour ouvrir cette compilation, puis `/camera-test.html` pour isoler la demande d’accès à la caméra.
 
-| Module dans `dist/` | Responsabilité |
+La [description des cinq couches](doc/ARCHITECTURE.md) explique les dépendances autorisées et les protections contre `any`.
+
+| Emplacement dans `src/` | Responsabilité |
 | --- | --- |
-| `app.js` | Relier la session, les réglages et le rendu |
-| `presence-policy.mjs`, `presence.mjs` | Définir les modes, l’orientation, l’occupation et le délai de pause |
-| `camera-access.mjs` | Gérer l’autorisation, la durée de vie du flux et la cadence d’analyse |
-| `inference.js`, `detection-worker.js`, `detector.js` | Charger les modèles, analyser dans un worker avec repli sur le fil principal |
-| `config.mjs`, `settings.js` | Définir, afficher, valider, sauvegarder et échanger les réglages |
-| `debug.js`, `zones.js`, `geometry.mjs` | Afficher la caméra et les mesures, tracer et valider les zones |
-| `score.js` | Calculer la vitesse et piloter le mixage des pistes |
-| `player.js`, `renderer.js` | Piloter la vidéo et afficher ses images dans WebGL. Le grain génératif s’applique uniquement à *Dérive* |
+| `pages/main.ts` | Démarrer le lecteur et signaler un échec |
+| `orchestrators/app.ts`, `camera-test.ts` | Coordonner le lecteur ou tester la caméra isolément |
+| `operators/player.ts`, `controls.ts` | Piloter la vidéo, le plein écran et le partage |
+| `operators/settings.ts`, `debug.ts`, `zones.ts` | Relier la configuration, le diagnostic et le dessin |
+| `presenters/dom.ts`, `renderer.ts` | Accéder aux éléments typés et afficher les images dans WebGL |
+| `composables/presence-policy.ts`, `presence.ts` | Définir les modes, l’orientation, l’occupation et le délai de pause |
+| `composables/camera-access.ts`, `camera-policy.ts` | Gérer l’autorisation, la durée de vie du flux et la cadence d’analyse |
+| `composables/inference.ts`, `detection-worker.ts`, `detection-types.ts`, `detector.ts` | Charger les modèles, analyser dans un worker avec repli sur le fil principal |
+| `composables/config.ts`, `settings-storage.ts`, `geometry.ts`, `score.ts` | Valider les réglages et les contours, calculer la vitesse et piloter le mixage |
 
 ## Vérifications
 
 ```sh
-npm test
+npm run check
 npx playwright install --with-deps webkit
 npm run test:browser
 ```
 
-Les tests unitaires fonctionnent hors ligne après installation. Les tests navigateur nécessitent Google Chrome, WebKit et un accès aux modèles et photos de référence. Playwright sert le résultat de Vite+ sur le port 18765. Les tests couvrent les autorisations, les réponses tardives, le déplacement de deux personnes, la vitesse, le dessin tactile et le transfert JSON. Utiliser `npm run test:chrome` ou `npm run test:webkit` pour cibler un moteur. Valider aussi sur l’iPhone de diffusion le dialogue natif, le son et les médias réels.
+`npm run check` enchaîne `npm run typecheck`, `npm run lint` et `npm test`. Node exécute les tests unitaires TypeScript directement, hors ligne après installation. Les tests navigateur nécessitent Google Chrome, WebKit et un accès aux modèles et photos de référence. Playwright sert le résultat de Vite+ sur le port 18765. Les tests couvrent les autorisations, les réponses tardives, le déplacement de deux personnes, la vitesse, le dessin tactile et le transfert JSON. Utiliser `npm run test:chrome` ou `npm run test:webkit` pour cibler un moteur. Valider aussi sur l’iPhone de diffusion le dialogue natif, le son et les médias réels.
+
+Le [contrôle GitHub verify](.github/workflows/verify.yml) est prévu pour les demandes de fusion vers `main` et les envois sur cette branche. Il ne publie aucun fichier. Les protections de branche se règlent séparément dans GitHub.

@@ -1,0 +1,20 @@
+version = 1
+name = "Présence"
+
+[setup]
+script = "npm run setup"
+
+[[actions]]
+name = "Ouvrir Présence"
+icon = "run"
+command = "npm start"
+
+[[actions]]
+name = "Vérifier le projet"
+icon = "test"
+command = "npm run check"
+
+[[actions]]
+name = "Tester Chrome et WebKit"
+icon = "test"
+command = "npm run test:browser"
