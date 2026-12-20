@@ -1,14 +1,14 @@
 {
   "name": "presence-cinema",
   "private": true,
+  "type": "module",
   "scripts": {
-    "test:chrome": "node tests/check.cjs chrome both",
-    "test:webkit": "node tests/check.cjs webkit both",
-    "test:edge": "node tests/edge.cjs",
-    "test:policy": "node tests/presence-policy.test.mjs",
-    "test:mobile": "node tests/mobile.cjs"
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "playwright test -c tests/playwright.config.cjs",
+    "test:chrome": "npm run test:browser -- --project=chrome",
+    "test:webkit": "npm run test:browser -- --project=webkit"
   },
   "devDependencies": {
-    "playwright": "1.65.1"
+    "@playwright/test": "1.65.1"
   }
 }

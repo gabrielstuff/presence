@@ -1,40 +1,120 @@
-import {faceAngle} from './presence-policy.mjs';
+import { faceAngle, hasPresence, modes } from './presence-policy.mjs';
+
 export const VERSION = '1.2.3';
 const base = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION}`;
-export async function createDetector(mode) {
-  const {FilesetResolver, FaceDetector, FaceLandmarker, PoseLandmarker} = await import(`${base}/vision_bundle.mjs`);
-  const files = await FilesetResolver.forVisionTasks(`${base}/wasm`);
-  let face, body, orientedFace, delegate = 'GPU';
-  async function build(engine) {
-    const common = () => ({runningMode:'VIDEO', ...(typeof document === 'undefined' ? {canvas:new OffscreenCanvas(640,480)} : {})});
-    if (mode === 'facing') orientedFace = await FaceLandmarker.createFromOptions(files, {...common(),
-      baseOptions:{delegate:engine,modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},
-      numFaces:1,minFaceDetectionConfidence:0.6,minFacePresenceConfidence:0.6,minTrackingConfidence:0.5,outputFacialTransformationMatrixes:true,outputFaceBlendshapes:false});
-    if (mode !== 'body' && mode !== 'facing') face = await FaceDetector.createFromOptions(files, {...common(),
-      baseOptions:{delegate:engine,modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'},minDetectionConfidence:0.6});
-    if (mode === 'body' || mode === 'both') body = await PoseLandmarker.createFromOptions(files, {...common(),
-      baseOptions:{delegate:engine,modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},
-      numPoses:1,minPoseDetectionConfidence:0.6,minPosePresenceConfidence:0.6,minTrackingConfidence:0.5,outputSegmentationMasks:false});
+const models = 'https://storage.googleapis.com/mediapipe-models';
+
+function boundingBox(landmarks, width, height) {
+  let left = Infinity,
+    top = Infinity,
+    right = -Infinity,
+    bottom = -Infinity;
+  for (const { x, y } of landmarks) {
+    left = Math.min(left, x);
+    top = Math.min(top, y);
+    right = Math.max(right, x);
+    bottom = Math.max(bottom, y);
   }
-  function close(){face?.close();body?.close();orientedFace?.close();face=body=orientedFace=null;}
-  try {await build('GPU');} catch {close();delegate='CPU';await build('CPU');}
-  return {delegate, close, detect(image,timestamp){
-    const start=performance.now();
-    const width=image.width||image.videoWidth,height=image.height||image.videoHeight;
-    if(orientedFace){
-      const output=orientedFace.detectForVideo(image,timestamp);
-      const landmarks=output.faceLandmarks[0];
-      const orientationAngle=faceAngle(output.facialTransformationMatrixes[0]);
-      const faces=[];
-      if(landmarks){const xs=landmarks.map(p=>p.x),ys=landmarks.map(p=>p.y),x=Math.min(...xs),y=Math.min(...ys);
-        faces.push({box:{originX:x*width,originY:y*height,width:(Math.max(...xs)-x)*width,height:(Math.max(...ys)-y)*height}});}
-      return {found:faces.length>0,faces,poses:[],orientationAngle,inferenceMs:performance.now()-start,delegate,width,height};
+  return {
+    originX: left * width,
+    originY: top * height,
+    width: (right - left) * width,
+    height: (bottom - top) * height,
+  };
+}
+
+const tasks = {
+  faces: {
+    type: 'FaceDetector',
+    model: 'face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',
+    options: { minDetectionConfidence: 0.6 },
+    read(output, result) {
+      result.faces = output.detections.map(face => ({ box: face.boundingBox }));
+    },
+  },
+  poses: {
+    type: 'PoseLandmarker',
+    model: 'pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+    options: {
+      numPoses: 1,
+      minPoseDetectionConfidence: 0.6,
+      minPosePresenceConfidence: 0.6,
+      minTrackingConfidence: 0.5,
+      outputSegmentationMasks: false,
+    },
+    read(output, result) {
+      result.poses = output.landmarks;
+    },
+  },
+  orientation: {
+    type: 'FaceLandmarker',
+    model: 'face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+    options: {
+      numFaces: 1,
+      minFaceDetectionConfidence: 0.6,
+      minFacePresenceConfidence: 0.6,
+      minTrackingConfidence: 0.5,
+      outputFacialTransformationMatrixes: true,
+      outputFaceBlendshapes: false,
+    },
+    read(output, result) {
+      const points = output.faceLandmarks[0];
+      if (points?.length) {
+        result.faces = [{ box: boundingBox(points, result.width, result.height) }];
+      }
+      result.orientationAngle = faceAngle(output.facialTransformationMatrixes?.[0]);
+    },
+  },
+};
+
+export async function createDetector(modeId, vision) {
+  if (!Object.hasOwn(modes, modeId)) throw Error(`Mode de détection inconnu : ${modeId}`);
+  vision ??= await import(`${base}/vision_bundle.mjs`);
+  const files = await vision.FilesetResolver.forVisionTasks(`${base}/wasm`);
+  const steps = modes[modeId].tasks.map(key => tasks[key]);
+  return build(steps, vision, files, 'GPU').catch(() => build(steps, vision, files, 'CPU'));
+}
+
+async function build(steps, vision, files, delegate) {
+  const runners = [];
+
+  function close() {
+    while (runners.length) runners.pop().task.close();
+  }
+
+  try {
+    for (const { type, model, options, read } of steps) {
+      const task = await vision[type].createFromOptions(files, {
+        ...options,
+        runningMode: 'VIDEO',
+        baseOptions: { delegate, modelAssetPath: `${models}/${model}` },
+        ...(typeof document === 'undefined' && typeof OffscreenCanvas !== 'undefined'
+          ? { canvas: new OffscreenCanvas(640, 480) }
+          : {}),
+      });
+      runners.push({ task, read });
     }
-    const faces=face?.detectForVideo(image,timestamp).detections??[];
-    // A face already establishes presence; skip the more expensive pose pass.
-    const poses=faces.length ? [] : body?.detectForVideo(image,timestamp).landmarks??[];
-    const found=faces.length>0||poses.some(p=>p.filter(l=>(l.visibility??0)>0.5).length>=5);
-    return {found,faces:faces.map(f=>({box:f.boundingBox,score:f.categories[0]?.score??0})),poses,
-      inferenceMs:performance.now()-start,delegate,width:image.width||image.videoWidth,height:image.height||image.videoHeight};
-  }};
+  } catch (error) {
+    close();
+    throw error;
+  }
+
+  function detect(image, timestamp) {
+    const start = performance.now();
+    const result = {
+      faces: [],
+      poses: [],
+      width: image.videoWidth || image.width,
+      height: image.videoHeight || image.height,
+    };
+    for (const { task, read } of runners) {
+      read(task.detectForVideo(image, timestamp), result);
+      result.found = hasPresence(result);
+      if (result.found) break;
+    }
+    result.inferenceMs = performance.now() - start;
+    return result;
+  }
+
+  return { delegate, close, detect };
 }

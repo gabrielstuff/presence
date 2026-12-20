@@ -1,24 +1,99 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Une vidéo qui joue quand vous êtes devant la caméra."><link rel="icon" href="data:,"><title>Présence</title><link rel="stylesheet" href="style.css"></head>
-<body><main>
-<header><h1>Présence</h1><button id="share">Partager</button></header>
-<div id="screen">
-<canvas id="film" aria-label="Vidéo"></canvas>
-<div id="placeholder"><p>Chargement de la vidéo…</p></div>
-<span id="badge">EN PAUSE</span>
-<section id="debug" hidden aria-label="Debug et réglages">
-<div class="debugHead"><strong>Debug</strong><button id="closeDebug" aria-label="Fermer le debug">Fermer</button></div>
-<div class="camera"><canvas id="cameraPreview"></canvas><canvas id="overlay" hidden></canvas><div id="cameraHint">Caméra arrêtée</div></div>
-<label class="setting" for="mode">Détection</label><select id="mode"><option value="both">Présence — desktop</option><option value="facing">Face à l’écran — mobile</option><option value="face">Visage uniquement</option><option value="body">Corps uniquement</option></select><p id="modeHint" class="hint"></p>
-<div id="angleSettings" hidden><label class="setting" for="angle">Tolérance <output id="angleValue">25°</output></label><input id="angle" type="range" min="5" max="60" step="1" value="25"></div>
-<label class="setting" for="delay">Délai avant pause <output id="delayValue">0,8 s</output></label><input id="delay" type="range" min="0" max="3" step="0.1" value="0.8">
-<label class="check"><input id="loop" type="checkbox" checked> Boucle</label><pre id="metrics"></pre>
-</section></div>
-<input id="seek" type="range" min="0" max="100" value="0" aria-label="Position dans la vidéo">
-<div class="toolbar"><button id="start" class="primary" hidden>Réessayer la caméra</button><button id="stop" hidden disabled>Arrêter</button><button id="choose">Changer la vidéo</button><input id="file" type="file" accept="video/*" hidden><label class="check"><input id="sound" type="checkbox"> Son</label><button id="fullscreen">Plein écran</button><button id="authorize" hidden>Autoriser la lecture</button></div>
-<div class="status"><p id="message" role="status" aria-live="polite">Chargement de la vidéo et demande d’accès à la caméra…</p><span id="presence">Inactive</span></div>
-<section id="cameraHelp" hidden><p>Safari : menu de la page → Réglages du site web → Caméra → Demander ou Autoriser.</p><button id="retryCamera">Réessayer</button> <a id="openDirect" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet</a> · <a href="camera-test.html?v=6">Tester la caméra seule</a></section><footer><span id="filename">Vidéo de test</span><span id="time">00:00 / 00:10</span><button id="toggleDebug" aria-expanded="false" aria-controls="debug">Debug · Espace</button></footer>
-<div id="shareFallback" hidden><label for="shareUrl">Lien à partager</label><input id="shareUrl" readonly></div>
-</main><video id="camera" class="texture-source" muted playsinline></video><video id="source" muted playsinline preload="auto" loop class="texture-source"></video><script>
-setTimeout(function(){if(!window.presenceAppReady){document.getElementById('message').textContent='L’interface n’a pas démarré. Rechargez la page dans Safari ou Chrome.';}},12000);
-</script><script type="module" src="app.js?v=7"></script></body></html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Une vidéo qui joue quand vous êtes devant la caméra." />
+    <link rel="icon" href="data:," />
+    <title>Présence</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Présence</h1>
+        <button id="share">Partager</button>
+      </header>
+      <div id="screen">
+        <canvas id="film" aria-label="Vidéo"></canvas>
+        <div id="placeholder"><p>Chargement de la vidéo…</p></div>
+        <span id="badge">EN PAUSE</span>
+        <section id="debug" hidden aria-label="Debug et réglages">
+          <div class="debugHead">
+            <strong>Debug</strong>
+            <button id="closeDebug" aria-label="Fermer le debug">Fermer</button>
+          </div>
+          <div class="camera">
+            <canvas id="cameraPreview"></canvas>
+            <div id="cameraHint">Caméra arrêtée</div>
+          </div>
+          <label class="setting" for="mode">Détection</label>
+          <select id="mode"></select>
+          <p id="modeHint" class="hint"></p>
+          <div id="angleSettings" hidden>
+            <label class="setting" for="angle">
+              Tolérance
+              <output id="angleValue"></output>
+            </label>
+            <input id="angle" type="range" min="5" max="60" step="1" value="25" />
+          </div>
+          <label class="setting" for="delay">
+            Délai avant pause
+            <output id="delayValue"></output>
+          </label>
+          <input id="delay" type="range" min="0" max="3" step="0.1" value="0.8" />
+          <label class="check">
+            <input id="loop" type="checkbox" checked />
+            Boucle
+          </label>
+          <pre id="metrics"></pre>
+        </section>
+      </div>
+      <input id="seek" type="range" min="0" max="100" value="0" aria-label="Position dans la vidéo" />
+      <div class="toolbar">
+        <button id="start" class="primary" hidden></button>
+        <button id="stop" hidden disabled>Arrêter</button>
+        <button id="choose">Changer la vidéo</button>
+        <input id="file" type="file" accept="video/*" hidden />
+        <label class="check">
+          <input id="sound" type="checkbox" />
+          Son
+        </label>
+        <button id="fullscreen">Plein écran</button>
+        <button id="authorize" hidden>Autoriser la lecture</button>
+      </div>
+      <div class="status">
+        <p id="message" role="status" aria-live="polite">
+          Chargement de la vidéo et demande d’accès à la caméra…
+        </p>
+        <span id="presence" hidden></span>
+      </div>
+      <section id="cameraHelp" hidden>
+        <p>Safari : menu de la page → Réglages du site web → Caméra → Demander ou Autoriser.</p>
+        <a id="openDirect" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet</a>
+        ·
+        <a href="camera-test.html">Tester la caméra seule</a>
+      </section>
+      <footer>
+        <span id="filename"></span>
+        <span id="time"></span>
+        <button id="toggleDebug" aria-expanded="false" aria-controls="debug">Debug · Espace</button>
+      </footer>
+      <div id="shareFallback" hidden>
+        <label for="shareUrl">Lien à partager</label>
+        <input id="shareUrl" readonly />
+      </div>
+    </main>
+    <video id="camera" class="texture-source" muted playsinline></video>
+    <video id="source" muted playsinline preload="auto" class="texture-source"></video>
+    <script>
+      setTimeout(function () {
+        if (!window.presenceAppReady) {
+          document.getElementById('message').textContent =
+            'L’interface n’a pas démarré. Rechargez la page dans Safari ou Chrome.';
+        }
+      }, 12000);
+    </script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
