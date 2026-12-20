@@ -1,9 +1,10 @@
 import { byId } from '../presenters/dom.ts';
 import {
+  contains,
   MAX_POINTS,
   polygonError,
+  translatePolygon,
   zoneNames,
-  type Point,
   type Polygon,
   type Zones,
 } from '../composables/geometry.ts';
@@ -12,8 +13,8 @@ type Problem = ReturnType<typeof polygonError>;
 interface Drag {
   id: number;
   points: Polygon;
-  index: number;
-  start: Point;
+  index: number | null; // No vertex selected means the entire zone moves.
+  start: Polygon;
   x: number;
   y: number;
 }
@@ -36,7 +37,9 @@ function samePoints(a: Polygon, b: Polygon) {
 
 export function createZones(svg: SVGSVGElement, onChange: (zones: Zones) => void) {
   const buttons = { wait: byId('editWait', HTMLButtonElement), play: byId('editPlay', HTMLButtonElement) };
-  const redraw = byId('redraw');
+  const actions = byId('zoneActions');
+  const swap = byId('swapZones', HTMLButtonElement);
+  const redraw = byId('redraw', HTMLButtonElement);
   const undo = byId('undoPoint', HTMLButtonElement);
   const finish = byId('finishDraw', HTMLButtonElement);
   const tools = byId('draftTools');
@@ -58,7 +61,7 @@ export function createZones(svg: SVGSVGElement, onChange: (zones: Zones) => void
     <g id="zoneLayer" stroke="white" stroke-linejoin="round" stroke-width="1.5">
       <polygon fill="url(#waitHatch)" stroke-dasharray="5 5"/>
       <polygon fill="white" fill-opacity=".09"/>
-      <g fill="#181818" stroke="white" stroke-width="1.5" cursor="grab"></g>
+      <g fill="#181818" stroke="white" stroke-width="1.5"></g>
     </g>`;
   const layer = byId('zoneLayer', SVGGElement);
   const [wait, play, handles] = layer.children;
@@ -87,19 +90,21 @@ export function createZones(svg: SVGSVGElement, onChange: (zones: Zones) => void
     for (const name of zoneNames) {
       const button = buttons[name];
       button.setAttribute('aria-pressed', String(active === name));
-      button.disabled = !!draft;
+      button.disabled = !!draft || !!drag;
     }
-    redraw.hidden = !!draft;
+    actions.hidden = !!draft;
+    swap.disabled = redraw.disabled = !!drag;
     tools.hidden = !draft;
     undo.disabled = !draft?.length;
     const problem = error ?? polygonError(points);
     finish.disabled = !!problem || !!drag;
     svg.style.cursor = drag ? 'grabbing' : draft ? 'crosshair' : 'default';
+    layer.style.cursor = drag || draft ? 'inherit' : 'grab';
     const action = points.length === MAX_POINTS ? 'Valide le tracé.' : 'Ajoute un point ou valide.';
     const message = problem && messages[problem];
     hint.textContent = draft
       ? `${points.length} / ${MAX_POINTS} · ${message ?? action}`
-      : (message ?? 'Déplace les points pour ajuster la zone.');
+      : (message ?? 'Fais glisser une zone pour la déplacer, ou un point pour modifier sa forme.');
   }
 
   function cancel() {
@@ -114,8 +119,8 @@ export function createZones(svg: SVGSVGElement, onChange: (zones: Zones) => void
     cancel();
   }
 
-  function commit(points: Polygon) {
-    zones = { ...zones, [active]: points };
+  function commit(next: Zones) {
+    zones = next;
     cancel();
     onChange(zones);
   }
@@ -126,6 +131,9 @@ export function createZones(svg: SVGSVGElement, onChange: (zones: Zones) => void
       cancel();
     });
   }
+  swap.addEventListener('click', () => {
+    if (!draft && !drag) commit({ wait: zones.play, play: zones.wait });
+  });
   redraw.addEventListener('click', () => {
     draft = [];
     drag = null;
@@ -138,44 +146,62 @@ export function createZones(svg: SVGSVGElement, onChange: (zones: Zones) => void
   });
   byId('cancelDraw').addEventListener('click', cancel);
   finish.addEventListener('click', () => {
-    if (draft && !polygonError(draft)) commit(draft);
+    if (draft && !polygonError(draft)) commit({ ...zones, [active]: draft });
   });
 
   svg.addEventListener('pointerdown', event => {
     if (drag || !event.isPrimary || event.button !== 0) return;
     const { left, top, width, height } = svg.getBoundingClientRect();
+    if (!width || !height) return;
     const x = event.clientX - left;
     const y = event.clientY - top;
-    const points = (draft ?? zones[active]).slice();
-    // Hit the nearest handle even if a neighbour's 44px touch target overlaps.
-    let index = -1;
-    let radius = event.pointerType === 'touch' ? 22 : 10;
-    points.forEach(([u, v], i) => {
+    const location = { x: x / width, y: y / height };
+    let points = draft ?? zones[active];
+    const inside = !draft && contains(points, location);
+    // Keep a small zone draggable from inside, with larger touch targets outside.
+    let index: number | null = null;
+    let radius = event.pointerType === 'touch' && !inside ? 22 : 10;
+    for (const [i, [u, v]] of points.entries()) {
       const distance = Math.hypot(u * width - x, v * height - y);
       if (distance <= radius) {
         radius = distance;
         index = i;
       }
-    });
-    if (index < 0) {
-      if (!draft || points.length === MAX_POINTS) return;
+    }
+    if (index === null && draft) {
+      if (points.length === MAX_POINTS) return;
       index = points.length;
-      points.push([clamp(x / width), clamp(y / height)]);
+      points = [...points, [clamp(location.x), clamp(location.y)]];
+    } else if (index === null && !inside) {
+      // In an overlap, respect the artist's selection, even for a nested zone.
+      const hit = zoneNames.find(name => name !== active && contains(zones[name], location));
+      if (!hit) return;
+      active = hit;
+      points = zones[hit];
     }
     svg.setPointerCapture(event.pointerId);
-    drag = { id: event.pointerId, points, index, start: points[index], x: event.clientX, y: event.clientY };
+    drag = {
+      id: event.pointerId,
+      points: points.slice(),
+      index,
+      start: points,
+      x: event.clientX,
+      y: event.clientY,
+    };
     render();
   });
 
   function move(event: PointerEvent, drag: Drag) {
     const { width, height } = svg.getBoundingClientRect();
-    const [x, y] = drag.start;
-    const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
-    drag.points[drag.index] = [
-      dx && width ? clamp(x + dx / width) : x,
-      dy && height ? clamp(y + dy / height) : y,
-    ];
+    if (!width || !height) return;
+    const dx = (event.clientX - drag.x) / width;
+    const dy = (event.clientY - drag.y) / height;
+    if (drag.index === null) {
+      drag.points = translatePolygon(drag.start, dx, dy);
+      return;
+    }
+    const [x, y] = drag.start[drag.index];
+    drag.points[drag.index] = [dx ? clamp(x + dx) : x, dy ? clamp(y + dy) : y];
   }
   svg.addEventListener('pointermove', event => {
     if (drag?.id !== event.pointerId) return;
@@ -189,7 +215,7 @@ export function createZones(svg: SVGSVGElement, onChange: (zones: Zones) => void
     drag = null;
     const error = polygonError(points);
     if (draft) draft = points;
-    else if (!error && !samePoints(points, zones[active])) return commit(points);
+    else if (!error && !samePoints(points, zones[active])) return commit({ ...zones, [active]: points });
     render(error);
   });
   function abortDrag(event: PointerEvent) {

@@ -47,7 +47,9 @@ Sur mobile, ouvrir directement `/reglages`. Sur ordinateur, utiliser **X**. La s
 | Mouvement | En installation, la vitesse passe de 10 % à 100 % en 18 s en solo et en 6 s à partir de trois personnes. Après 0,8 s d’absence, la visite suivante recommence lentement. |
 | Son | Choisir le film, la voix et les contrebasses. Les familles alternent par défaut à chaque visite. Un geste peut être nécessaire pour activer le son. |
 
-La zone se règle visuellement sur l’image. Il n’y a pas de mesure de distance en mètres. Refaire le cadrage si la caméra bouge. Les paramètres détaillés restent sous **Réglages avancés**.
+Les zones se placent librement sur l’image, quel que soit le point de détection. Faire glisser l’intérieur pour déplacer une zone en bloc, un sommet pour modifier sa forme. En cas de chevauchement, sélectionner la zone à déplacer par son nom. **Inverser les zones** échange les deux contours. La sauvegarde se fait au relâchement du geste ou dès l’inversion.
+
+Il n’y a pas de mesure de distance en mètres. Revoir les contours si la caméra bouge. Les paramètres détaillés restent sous **Réglages avancés**.
 
 ## Ce que le transfert emporte
 

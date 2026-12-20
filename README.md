@@ -33,7 +33,10 @@ Dans les réglages, activer **Utiliser les zones** et choisir le **Point de dét
 **Au plafond**, laisser le champ vide pendant **2 secondes** à l’activation ou au redémarrage. Le lecteur compare les silhouettes au fond vide, sans avoir besoin du visage ni de MediaPipe. Si quelqu’un était dans le cadre ou si la scène change, dégager le champ et choisir **Recalibrer à vide**. Les ombres, les objets déposés et les visiteurs qui se touchent peuvent fausser le comptage.
 
 1. Traverser le cadre. Un point blanc par personne détectée indique la position utilisée, même hors des zones.
-2. Dessiner **Attente** et **Interaction** dans l’ordre voulu. Déplacer les sommets sur l’image ou choisir **Retracer**, poser de 3 à 24 points en suivant le contour, puis **Valider**.
+2. Placer **Attente** et **Interaction** dans l’ordre voulu, à gauche, à droite, en haut ou en bas.
+   - Faire glisser l’intérieur d’une zone au doigt ou à la souris pour la déplacer en bloc. En cas de chevauchement, sélectionner d’abord son nom.
+   - Tirer un sommet pour ajuster la forme. Pour refaire le contour, choisir **Retracer**, poser de 3 à 24 points puis **Valider**.
+   - **Inverser les zones** échange leurs rôles sans les redessiner.
 3. Vérifier les compteurs en marchant. Seul un point en interaction déclenche le film. L’attente hachurée est prioritaire en cas de chevauchement. Après un changement de cadrage ou de point de détection, vérifier à nouveau les contours.
 4. Ajuster **Foule** avec les boutons − et +. À partir du nombre choisi, l’accélération est maximale. Le lecteur suit jusqu’à 12 silhouettes.
 5. Dans **Médias**, choisir une vidéo, une voix et éventuellement plusieurs pistes de contrebasse. Préférer un MP4 H.264 avec audio AAC pour Safari et Chrome.

@@ -8,7 +8,7 @@ import {
   MAX_VISITORS,
   occupancy,
 } from '../src/composables/presence-policy.ts';
-import type { Polygon, Zones } from '../src/composables/geometry.ts';
+import { polygonError, translatePolygon, type Polygon, type Zones } from '../src/composables/geometry.ts';
 
 const zones: Zones = {
   play: [
@@ -30,6 +30,39 @@ function visitor(x: number, y: number) {
   for (const index of [29, 30, 31, 32]) pose[index].y = y;
   return pose;
 }
+
+await test('a concave contour slides to each camera corner without distortion', () => {
+  const contour: Polygon = [
+    [0.25, 0.25],
+    [0.75, 0.25],
+    [0.5, 0.5],
+    [0.75, 0.75],
+    [0.25, 0.75],
+  ];
+  const original = structuredClone(contour);
+  for (const dx of [-1, 1]) {
+    for (const dy of [-1, 1]) {
+      const moved = translatePolygon(contour, dx, dy);
+      assert.deepEqual(moved, original.map(([x, y]) => [x + dx / 4, y + dy / 4]));
+      assert.deepEqual(contour, original);
+    }
+  }
+  assert.deepEqual(translatePolygon(zones.play, -1, 1), zones.play);
+});
+
+await test('moving a zone at the minimum area preserves its validity', () => {
+  const minimum: Polygon = [
+    [0, 0],
+    [0.1, 0],
+    [0.1, 0.05],
+    [0, 0.05],
+  ];
+  assert.equal(polygonError(minimum), null);
+  assert.equal(polygonError(translatePolygon(minimum, 0.5, 0)), null);
+  assert.equal(polygonError(translatePolygon(minimum, 0.6, 0.6)), null);
+  const smaller: Polygon = minimum.map(([x, y]) => [x, y * 0.999]);
+  assert.equal(polygonError(translatePolygon(smaller, 0.6, 0.6)), 'area');
+});
 
 await test('installation uses multiple bodies without requiring any faces', async () => {
   const detector = await createDetector('installation', {

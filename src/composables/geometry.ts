@@ -55,9 +55,34 @@ export function polygonError(points: unknown) {
       if (intersect(a, b, points[j], points[(j + 1) % n])) return 'crossing';
     }
   }
-  return Math.abs(twiceArea) < 2 * MIN_AREA ? 'area' : null;
+  // A translation can introduce rounding error in each edge's area term.
+  return Math.abs(twiceArea) + n * Number.EPSILON < 2 * MIN_AREA ? 'area' : null;
 }
 
 export function validPolygon(points: unknown): points is Polygon {
   return polygonError(points) === null;
+}
+
+// Constrain the displacement once for the whole contour. Clamping vertices
+// independently would flatten the polygon at the edges of the camera.
+export function translatePolygon(points: Polygon, dx: number, dy: number): Polygon {
+  for (const [x, y] of points) {
+    dx = Math.max(-x, Math.min(1 - x, dx));
+    dy = Math.max(-y, Math.min(1 - y, dy));
+  }
+  return points.map(([x, y]) => [x + dx, y + dy]);
+}
+
+// Editing and detection use the same test, including edges and concave contours.
+export function contains(polygon: Polygon, { x, y }: { x: number; y: number }) {
+  if (!polygon || polygon.length < 3) return false;
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [ax, ay] = polygon[j];
+    const [bx, by] = polygon[i];
+    const cross = (x - ax) * (by - ay) - (y - ay) * (bx - ax);
+    if (Math.abs(cross) < 1e-10 && (x - ax) * (x - bx) <= 0 && (y - ay) * (y - by) <= 0) return true;
+    if (ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay)) inside = !inside;
+  }
+  return inside;
 }
