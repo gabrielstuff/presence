@@ -1,7 +1,8 @@
 import { asError, openEngine } from './inference.ts';
 import { cameraAllowed } from './camera-policy.ts';
 import type { DetectionEngine } from './detection-types.ts';
-import type { DetectionResult, ModeId } from './presence-policy.ts';
+import { type Anchor, type DetectionResult, type ModeId, modes } from './presence-policy.ts';
+import { createOverheadEngine } from './overhead-engine.ts';
 
 export type CameraStage = 'inactive' | 'permission' | 'waiting' | 'video' | 'model' | 'active';
 export interface CameraFailure {
@@ -18,6 +19,9 @@ interface CameraCallbacks {
 interface CameraRun {
   stage: Exclude<CameraStage, 'inactive'>;
   controller: AbortController;
+  engineController?: AbortController;
+  mode: ModeId;
+  overhead: boolean;
   revision: number;
   lastFrame: number;
   nextCheck: number;
@@ -26,6 +30,10 @@ interface CameraRun {
   track?: MediaStreamTrack;
   engine?: DetectionEngine;
   fallback?: string;
+}
+
+function usesOverhead(mode: ModeId, anchor: Anchor) {
+  return !!modes[mode].usesZones && anchor === 'overhead';
 }
 
 function requestCamera() {
@@ -69,6 +77,7 @@ export function createCamera(video: HTMLVideoElement, { onState, onReset, onResu
   function stop(message = 'Caméra arrêtée.', error?: CameraFailure) {
     const previous = session;
     session = null;
+    previous?.engineController?.abort();
     previous?.controller.abort();
     video.srcObject = null;
     onReset();
@@ -90,10 +99,55 @@ export function createCamera(video: HTMLVideoElement, { onState, onReset, onResu
     onReset();
   }
 
-  async function start(mode: ModeId) {
+  function transition(run: CameraRun, stage: CameraRun['stage'], message = '') {
+    run.stage = stage;
+    onState(stage, message);
+  }
+
+  // The detector can change while the camera stays open. Do not let a late
+  // model download replace the new detector or report a stale error.
+  async function loadEngine(run: CameraRun) {
+    run.engineController?.abort();
+    const controller = new AbortController();
+    run.engineController = controller;
+    run.engine = undefined;
+    run.fallback = undefined;
+    run.nextCheck = 0;
+    const { signal } = controller;
+    transition(run, 'model', 'Caméra active. Chargement de la détection…');
+    try {
+      const engine = run.overhead
+        ? createOverheadEngine()
+        : await openEngine(run.mode, signal, error => {
+            if (signal.aborted) return;
+            run.fallback = error.message;
+            invalidate();
+          });
+      if (signal.aborted) return;
+      run.engine = engine;
+      transition(run, 'active');
+    } catch (error) {
+      if (!signal.aborted) fail(run, error);
+    }
+  }
+
+  function configure(mode: ModeId, anchor: Anchor) {
+    const run = session;
+    if (!run) return;
+    invalidate();
+    const overhead = usesOverhead(mode, anchor);
+    if (mode === run.mode && run.overhead === overhead) return;
+    run.mode = mode;
+    run.overhead = overhead;
+    if (run.stage === 'active' || run.stage === 'model') void loadEngine(run);
+  }
+
+  async function start(mode: ModeId, anchor: Anchor) {
     if (session) stop();
     const run: CameraRun = {
       stage: 'permission',
+      mode,
+      overhead: usesOverhead(mode, anchor),
       controller: new AbortController(),
       revision: 0,
       lastFrame: -1,
@@ -103,14 +157,10 @@ export function createCamera(video: HTMLVideoElement, { onState, onReset, onResu
     };
     session = run;
     const { signal } = run.controller;
-    function transition(stage: CameraRun['stage'], message = '') {
-      run.stage = stage;
-      onState(stage, message);
-    }
     onState(run.stage, 'Demande d’accès à la caméra…');
     const reminder = setTimeout(() => {
       if (run === session && run.stage === 'permission') {
-        transition('waiting', 'Aucune réponse du navigateur. Vous pouvez réessayer.');
+        transition(run, 'waiting', 'Aucune réponse du navigateur. Vous pouvez réessayer.');
       }
     }, 8000);
     signal.addEventListener('abort', () => clearTimeout(reminder), { once: true });
@@ -130,18 +180,12 @@ export function createCamera(video: HTMLVideoElement, { onState, onReset, onResu
       run.track.onmute = () => {
         if (run === session) invalidate();
       };
-      transition('video', 'Caméra autorisée. Ouverture du flux…');
+      transition(run, 'video', 'Caméra autorisée. Ouverture du flux…');
       video.srcObject = stream;
       await video.play();
       if (signal.aborted) return;
 
-      transition('model', 'Caméra active. Chargement de la détection…');
-      run.engine = await openEngine(mode, signal, error => {
-        run.fallback = error.message;
-        invalidate();
-      });
-      if (signal.aborted) return;
-      transition('active');
+      await loadEngine(run);
     } catch (error) {
       fail(run, error);
     }
@@ -175,7 +219,7 @@ export function createCamera(video: HTMLVideoElement, { onState, onReset, onResu
       run.nextCheck = now + run.interval;
       onResult(result, now);
     } catch (error) {
-      fail(run, error);
+      if (run.engine === engine) fail(run, error);
     } finally {
       run.busy = false;
     }
@@ -185,6 +229,15 @@ export function createCamera(video: HTMLVideoElement, { onState, onReset, onResu
     start,
     stop,
     invalidate,
+    configure,
+    recalibrate() {
+      if (!session?.engine?.recalibrate) return;
+      session.engine.recalibrate();
+      invalidate();
+    },
+    get calibrated() {
+      return session?.engine?.calibrated;
+    },
     scan,
     get stage(): CameraStage {
       return session?.stage ?? 'inactive';

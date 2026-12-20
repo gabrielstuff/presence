@@ -20,6 +20,7 @@ const stop = $('stop', HTMLButtonElement);
 const presence = new Presence();
 let render: ReturnType<typeof createRenderer> | null = null;
 let lastError: string | null = null;
+let nextStatus = 0;
 let cameraMessage = $('message').textContent;
 
 function notice(message: string | null) {
@@ -44,7 +45,8 @@ const score = createScore(notice);
 const settings = createSettings({
   onChange(key) {
     movie.loop = settings.config.settings.loop;
-    if (key === 'mode' && session.stage !== 'inactive') startCamera();
+    if (key === 'mode' || key === 'anchor')
+      session.configure(settings.config.mode, settings.config.settings.anchor);
     else if (key === 'zones' || key === 'angle') session.invalidate();
   },
   onFiles(kind, files) {
@@ -66,8 +68,10 @@ const session = createCamera(camera, {
   onResult(result, timestamp) {
     const config = settings.config;
     if (modes[config.mode].usesZones) {
-      result.occupancy = occupancy(result, config);
+      result.occupancy = occupancy(result, config, config.settings.anchor);
       result.found = result.occupancy.count > 0;
+      // Refresh counts on the next paint, even for brief crossings.
+      nextStatus = 0;
     }
     presence.observe(result, timestamp, performance.now(), config.mode, config.settings.angle);
     debug.draw(presence.result);
@@ -93,10 +97,11 @@ const session = createCamera(camera, {
 function startCamera() {
   if (!render) return;
   lastError = null;
-  void session.start(settings.config.mode);
+  void session.start(settings.config.mode, settings.config.settings.anchor);
 }
 start.onclick = startCamera;
 stop.onclick = () => session.stop();
+$('recalibrate').onclick = () => session.recalibrate();
 document.addEventListener('visibilitychange', session.invalidate);
 let resumeCamera = false;
 window.addEventListener('pagehide', () => {
@@ -151,7 +156,6 @@ film.addEventListener('webglcontextlost', event => {
   disableRenderer('Contexte WebGL perdu. Rechargez la page.');
 });
 
-let nextStatus = 0;
 function tick(now: number) {
   if (!render) return;
   if (!document.hidden) {

@@ -410,6 +410,34 @@ input[type='checkbox']:checked {
 input[type='checkbox']:checked:before {
   background: #111;
 }
+#anchorSettings,
+#ceilingTools {
+  margin-top: 10px;
+  font-size: 14px;
+}
+#ceilingTools {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#modeHint:empty {
+  display: none;
+}
+#markers {
+  pointer-events: none;
+  overflow: hidden;
+}
+#markers > span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  border: 2px solid #111;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #fffd,
+    0 0 8px #0009;
+}
 .camera {
   position: relative;
   margin-top: 14px;
@@ -429,6 +457,7 @@ input[type='checkbox']:checked:before {
   background-size: 10% 12.5%;
 }
 #cameraPreview,
+#markers,
 #cameraHint,
 #zones {
   position: absolute;
@@ -642,12 +671,27 @@ select {
   #debug .atelier {
     padding-top: max(18px, env(safe-area-inset-top));
   }
+  #anchorSettings {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #anchor {
+    max-width: 100%;
+  }
   .previewBar {
     gap: 6px;
     flex-wrap: wrap;
   }
   .status {
+    display: contents;
+  }
+  .status .line {
     flex: 1 0 125px;
+  }
+  #counts:not(:empty) {
+    order: 1;
+    flex-basis: 100%;
+    margin: -4px 0 8px;
   }
   #draftTools {
     width: 100%;

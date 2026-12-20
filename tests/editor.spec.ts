@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { type Config, defaults, parseConfig, storageKey } from '../src/composables/config.ts';
+import { anchors } from '../src/composables/presence-policy.ts';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
@@ -32,9 +33,33 @@ test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
 });
 
+test('the detection point and ceiling controls follow the zone mode', async ({ page }) => {
+  const toggle = page.locator('#useZones');
+  const selector = page.locator('#anchor');
+  const ceiling = page.locator('#ceilingTools');
+  await expect(selector).toBeHidden();
+  await expect(ceiling).toBeHidden();
+  await toggle.tap();
+  await expect(selector).toHaveValue('feet');
+  for (const [id, label, hint] of anchors) {
+    await selector.selectOption({ label });
+    await expect(page.locator('#modeHint')).toHaveText(hint);
+    await expect(ceiling).toBeVisible({ visible: id === 'overhead' });
+    expect(parseConfig(await localSettings(page)).settings.anchor).toBe(id);
+  }
+  await selector.selectOption('overhead');
+  await toggle.tap();
+  await expect(selector).toBeHidden();
+  await expect(ceiling).toBeHidden();
+  await toggle.tap();
+  await expect(selector).toHaveValue('overhead');
+  await expect(ceiling).toBeVisible();
+});
+
 test('touch zones, save locally, export, import and reject malformed JSON', async ({ page }) => {
   const state = async () => parseConfig(await localSettings(page));
   await page.locator('#useZones').tap();
+  await page.locator('#anchor').selectOption('head');
   await page.locator('#editWait').tap();
   await page.locator('#redraw').tap();
   const box = await page.locator('#zones').boundingBox();
@@ -52,12 +77,15 @@ test('touch zones, save locally, export, import and reject malformed JSON', asyn
   expect(saved.wait).toHaveLength(3);
   expect(saved.wait[0]?.[0]).toBeCloseTo(0.1, 2);
   expect(saved.mode).toBe('installation');
+  expect(saved.settings.anchor).toBe('head');
   expect(saved.crowd).toBe(4);
   const buffer = await exportSettings(page);
   const exported: unknown = JSON.parse(buffer.toString());
   expect(exported).toEqual(saved);
   await page.reload();
   await expect(page.locator('#useZones')).toBeChecked();
+  await expect(page.locator('#anchor')).toHaveValue('head');
+  await page.locator('#anchor').selectOption('hips');
   await expect(page.locator('#crowd')).toHaveText('4');
   await page.locator('#minus').tap();
   await page.locator('#file').setInputFiles(join(import.meta.dirname, '../src/demo.mp4'));
@@ -66,6 +94,7 @@ test('touch zones, save locally, export, import and reject malformed JSON', asyn
   const before = await state();
   expect(before.media.film).toEqual(['demo.mp4']);
   expect(before.crowd).toBe(3);
+  expect(before.settings.anchor).toBe('hips');
   const upload = (data: Buffer) =>
     page
       .locator('#json')
@@ -77,6 +106,7 @@ test('touch zones, save locally, export, import and reject malformed JSON', asyn
   await expect(page.locator('#media').getByText('demo.mp4', { exact: true })).toBeVisible();
   await upload(buffer);
   await expect(page.locator('#configNote')).toContainText('importés');
+  await expect(page.locator('#anchor')).toHaveValue('head');
   expect(await state()).toEqual(saved);
 });
 
@@ -95,7 +125,9 @@ async function checkBlockedSave(page: Page, original: string, expected: Config) 
 
 test('reload and edits preserve malformed and future local settings byte for byte', async ({ page }) => {
   const future = JSON.stringify({ ...defaults('installation'), version: 99, crowd: 7 });
-  for (const json of ['{"version":', future]) {
+  const config = defaults('installation');
+  const unknownAnchor = JSON.stringify({ ...config, settings: { ...config.settings, anchor: 'future' } });
+  for (const json of ['{"version":', future, unknownAnchor]) {
     await page.evaluate(({ key, json }) => localStorage.setItem(key, json), { key: storageKey, json });
     await page.reload();
     await expect(page.locator('#cameraHelp')).toBeVisible();

@@ -10,7 +10,15 @@ import {
   restartLabels,
 } from '../composables/config.ts';
 import { byId } from '../presenters/dom.ts';
-import { defaultMode, isModeId, MAX_VISITORS, type ModeId, modes } from '../composables/presence-policy.ts';
+import {
+  anchors,
+  defaultMode,
+  isAnchor,
+  isModeId,
+  MAX_VISITORS,
+  type ModeId,
+  modes,
+} from '../composables/presence-policy.ts';
 import { openSettings } from '../composables/settings-storage.ts';
 import { createZones } from './zones.ts';
 
@@ -42,6 +50,7 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
   const selected = new Set<MediaKind>();
   const modeSelect = byId('mode', HTMLSelectElement);
   const zoneSwitch = byId('useZones', HTMLInputElement);
+  const anchor = byId('anchor', HTMLSelectElement);
   const loop = byId('loop', HTMLInputElement);
   const fit = byId('fit', HTMLSelectElement);
   const mix = byId('mix', HTMLSelectElement);
@@ -65,6 +74,7 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
   }
 
   for (const [id, mode] of Object.entries(modes)) modeSelect.add(new Option(mode.label, id));
+  for (const [id, label] of anchors) anchor.add(new Option(label, id));
   for (const [id, label] of fits) fit.add(new Option(label, id));
   for (const [id, label] of mixes) mix.add(new Option(label, id));
   restart.add(new Option(restartLabels[0], 'true'));
@@ -81,6 +91,12 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
     if (isModeId(modeSelect.value)) setMode(modeSelect.value);
   };
   zoneSwitch.onchange = () => setMode(zoneSwitch.checked ? 'installation' : defaultMode(mobile));
+  anchor.onchange = () => {
+    if (!isAnchor(anchor.value)) return;
+    config.settings.anchor = anchor.value;
+    refresh();
+    autosave('anchor');
+  };
   for (const [id, delta] of [
     ['minus', -1],
     ['plus', 1],
@@ -167,17 +183,20 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
   function refresh() {
     const mode = modes[config.mode];
     const zoned = !!mode.usesZones;
+    const s = config.settings;
     modeSelect.value = config.mode;
-    byId('modeHint').textContent = mode.hint;
+    anchor.value = s.anchor;
+    const point = zoned ? anchors.find(([id]) => id === s.anchor) : undefined;
+    byId('modeHint').textContent = point?.[2] ?? mode.hint;
+    byId('ceilingTools').hidden = !zoned || s.anchor !== 'overhead';
     zoneSwitch.checked = zoned;
     byId('angleSettings').hidden = !mode.usesAngle;
     drawing.toggleAttribute('hidden', !zoned);
-    for (const id of ['zoneTools', 'crowdSettings', 'rhythm']) byId(id).hidden = !zoned;
+    for (const id of ['anchorSettings', 'zoneTools', 'crowdSettings', 'rhythm']) byId(id).hidden = !zoned;
     zones.update(config);
     byId('crowd', HTMLOutputElement).value = String(config.crowd);
     byId('minus', HTMLButtonElement).disabled = config.crowd <= 2;
     byId('plus', HTMLButtonElement).disabled = config.crowd >= MAX_VISITORS;
-    const s = config.settings;
     byId('crowdHint').textContent =
       'Le film atteint sa vitesse normale en ' +
       s.solo +
@@ -239,7 +258,9 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
       onFiles(kind, []);
     }
     refresh();
-    autosave(previous.mode === config.mode ? 'zones' : 'mode');
+    if (previous.mode !== config.mode) autosave('mode');
+    else if (previous.settings.anchor !== config.settings.anchor) autosave('anchor');
+    else autosave('zones');
     byId('configNote').textContent = 'Réglages importés. Sélectionne les fichiers marqués « Relier ».';
   };
   refresh();

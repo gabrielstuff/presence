@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createDetector } from '../src/composables/detector.ts';
-import { MAX_VISITORS, occupancy } from '../src/composables/presence-policy.ts';
+import {
+  anchors,
+  defaultAnchor,
+  isAnchor,
+  MAX_VISITORS,
+  occupancy,
+} from '../src/composables/presence-policy.ts';
 import type { Polygon, Zones } from '../src/composables/geometry.ts';
 
 const zones: Zones = {
@@ -90,4 +96,93 @@ await test('missing feet, invalid projections and duplicate tracks cannot inflat
   assert.equal(count, 1);
   assert.equal(points.length, 1);
   assert.equal(occupancy({ faces: [{}] }, zones).count, 0);
+});
+
+await test('only registered detection points are accepted and the default remains feet', () => {
+  assert.equal(defaultAnchor, 'feet');
+  for (const [id] of anchors) assert.ok(isAnchor(id));
+  for (const value of ['HEAD', 'toString', 'nose', null, [], {}, 0]) assert.equal(isAnchor(value), false);
+});
+
+await test('the marker and zone are calculated from the same selected body location', () => {
+  const pose = visitor(0.875, 1);
+  for (const side of [0, 1]) {
+    pose[7 + side].x = 0.125 + side * 0.25;
+    pose[7 + side].y = 0.125;
+    pose[11 + side].x = 0.125 + side * 0.25;
+    pose[11 + side].y = 0.25;
+    pose[23 + side].x = 0.625 + side * 0.25;
+    pose[23 + side].y = 0.75;
+  }
+  const result = { poses: [pose] };
+  for (const [anchor, x, y, zone] of [
+    ['feet', 0.875, 1, 'play'],
+    ['hips', 0.75, 0.75, 'play'],
+    ['head', 0.25, 0.125, 'wait'],
+    ['center', 0.5, 0.5, 'wait'],
+  ] as const) {
+    assert.deepEqual(occupancy(result, zones, anchor).points, [{ x, y, zone }]);
+  }
+  assert.deepEqual(occupancy(result, zones), occupancy(result, zones, 'feet'));
+});
+
+await test('head uses visible ears, eyes or nose even when the lower body is out of frame', () => {
+  const pose = visitor(0.75, 1);
+  const result = { poses: [pose] };
+  for (const point of pose) point.visibility = 0;
+  for (const i of [0, 2, 5, 7]) pose[i].visibility = 1;
+  pose[7].x = 0.5;
+  pose[2].x = 0.125;
+  pose[5].x = 0.375;
+  const head = () => occupancy(result, zones, 'head').points;
+  assert.deepEqual(head(), [{ x: 0.25, y: 0.5, zone: 'wait' }]);
+  pose[5].x = NaN;
+  assert.deepEqual(head(), [{ x: 0.75, y: 0.5, zone: 'play' }]);
+  pose[0].y = -1;
+  assert.deepEqual(head(), [{ x: 0.5, y: 0.5, zone: 'wait' }]);
+  for (const id of ['hips', 'feet', 'center'] as const)
+    assert.deepEqual(occupancy(result, zones, id).points, []);
+  for (const point of pose) point.visibility = 0.5;
+  assert.deepEqual(head(), []);
+});
+
+await test('profile views can use one hip while the torso requires shoulders as well', () => {
+  const pose = visitor(0.75, 1);
+  const result = { poses: [pose] };
+  pose[23].visibility = 0.5;
+  pose[24].y = 0.75;
+  pose[11].y = 0.125;
+  pose[12].y = 0.375;
+  assert.deepEqual(occupancy(result, zones, 'center').points, [{ x: 0.75, y: 0.5, zone: 'play' }]);
+  pose[11].y = -0.5;
+  pose[12].x = Infinity;
+  assert.deepEqual(occupancy(result, zones, 'center').points, []);
+  assert.deepEqual(occupancy(result, zones, 'hips').points, [{ x: 0.75, y: 0.75, zone: 'play' }]);
+  pose[24].x = 1.1;
+  assert.deepEqual(occupancy(result, zones, 'hips').points, []);
+});
+
+await test('ceiling points are independent of pose landmarks and follow the same zone rules', () => {
+  const poses = [visitor(0.8, 0.4)];
+  const overhead = [
+    { x: 0.501, y: 0.25 },
+    { x: 0.5, y: 0.25 },
+    { x: 0.7, y: 0.75 },
+    { x: -0.1, y: 0.3 },
+    { x: 0.7, y: 1.1 },
+    { x: NaN, y: 0.3 },
+  ];
+  assert.deepEqual(occupancy({ poses }, zones, 'overhead').points, []);
+  assert.deepEqual(occupancy({ overhead }, zones, 'head').points, []);
+  assert.deepEqual(occupancy({ poses, overhead }, zones, 'overhead'), {
+    count: 1,
+    waiting: 1,
+    points: [
+      { x: 0.5, y: 0.25, zone: 'wait' },
+      { x: 0.7, y: 0.75, zone: 'play' },
+    ],
+  });
+  const result = occupancy({ overhead }, { wait: zones.wait, play: [] }, 'overhead');
+  assert.equal(result.count, 0);
+  assert.equal(result.points[1].zone, 'outside');
 });

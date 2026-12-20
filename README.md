@@ -20,10 +20,22 @@ Avec une copie du projet ouverte et Node.js installé, une commande suffit. `npm
 
 ## Régler une installation
 
-1. Dans les réglages, placer la caméra de façon à voir les pieds des visiteurs dans l’aperçu.
-2. Activer **Utiliser les zones**. Choisir **Attente** ou **Interaction** et déplacer les points directement sur l’image. Pour remplacer un contour, choisir **Retracer**, poser de 3 à 24 points dans l’ordre, puis **Valider**.
-3. Vérifier les compteurs en traversant l’espace. L’attente hachurée est prioritaire en cas de chevauchement. Seules les personnes en interaction déclenchent le film. La position des pieds dans le cadre détermine la zone. Si la caméra bouge, vérifier à nouveau les contours.
-4. Ajuster **Foule** avec les boutons − et +. À partir du nombre choisi, l’accélération est maximale. Le modèle recherche jusqu’à 12 silhouettes. Des pieds cachés ou trop petits peuvent fausser le compte.
+Dans les réglages, activer **Utiliser les zones** et choisir le **Point de détection** près de l’aperçu caméra.
+
+| Choix | Cadrage |
+| --- | --- |
+| Pieds (par défaut) | Les pieds sont visibles au sol. |
+| Bassin | Les hanches restent visibles quand les pieds sont masqués. |
+| Tête | La tête est visible de face ou de profil. |
+| Centre du corps | Les épaules et les hanches sont dans le cadre. |
+| Plafond · vue verticale | La caméra est fixe et pointe droit vers le sol. |
+
+**Au plafond**, laisser le champ vide pendant **2 secondes** à l’activation ou au redémarrage. Le lecteur compare les silhouettes au fond vide, sans avoir besoin du visage ni de MediaPipe. Si quelqu’un était dans le cadre ou si la scène change, dégager le champ et choisir **Recalibrer à vide**. Les ombres, les objets déposés et les visiteurs qui se touchent peuvent fausser le comptage.
+
+1. Traverser le cadre. Un point blanc par personne détectée indique la position utilisée, même hors des zones.
+2. Dessiner **Attente** et **Interaction** dans l’ordre voulu. Déplacer les sommets sur l’image ou choisir **Retracer**, poser de 3 à 24 points en suivant le contour, puis **Valider**.
+3. Vérifier les compteurs en marchant. Seul un point en interaction déclenche le film. L’attente hachurée est prioritaire en cas de chevauchement. Après un changement de cadrage ou de point de détection, vérifier à nouveau les contours.
+4. Ajuster **Foule** avec les boutons − et +. À partir du nombre choisi, l’accélération est maximale. Le lecteur suit jusqu’à 12 silhouettes.
 5. Dans **Médias**, choisir une vidéo, une voix et éventuellement plusieurs pistes de contrebasse. Préférer un MP4 H.264 avec audio AAC pour Safari et Chrome.
 6. Dans **Réglages avancés → Cadrage**, le choix par défaut **Remplir l’écran** recadre l’image au centre sans la déformer. Choisir **Image entière** pour garder tous les bords, avec des bandes noires si nécessaire.
 7. Choisir **Enregistrer** pour sauvegarder et revenir au film, ou **Plein écran** à côté de **Médias** pour projeter directement. La croix **×** et les touches **X** ou **Échap** ferment aussi les réglages. Ces actions conservent les médias chargés. Sur mobile, après **Enregistrer**, utiliser le bouton de retour du navigateur pour rouvrir les réglages sans perdre le film.
@@ -34,11 +46,13 @@ Les familles de sons alternent à chaque visite par défaut. Les contrebasses en
 
 ## Sauvegarde et partage
 
-Le navigateur enregistre automatiquement les réglages et les noms des fichiers pour ce site. En cas d’erreur de sauvegarde ou de modification dans un autre onglet, exporter en JSON avant de recharger. Pour changer d’appareil ou de site, choisir **Exporter en JSON**, puis **Importer** sur l’autre appareil. Après un rechargement, sélectionner à nouveau les médias marqués **Relier**. **Partager le lien** envoie uniquement l’adresse de la projection `/`.
+Le navigateur enregistre automatiquement les réglages et les noms des fichiers pour ce site. Le choix du point de détection figure aussi dans le JSON. Les anciens fichiers utilisent **Pieds**. Le fond de la vue verticale reste en mémoire pendant la session et ne figure jamais dans l’export.
+
+En cas d’erreur de sauvegarde ou de modification dans un autre onglet, exporter en JSON avant de recharger. Pour changer d’appareil ou de site, choisir **Exporter en JSON**, puis **Importer** sur l’autre appareil. Après un rechargement, sélectionner à nouveau les médias marqués **Relier**. **Partager le lien** envoie uniquement l’adresse de la projection `/`.
 
 Dans les réglages, le bouton caméra coupe le flux et suspend la lecture. En cas de refus, vérifier les autorisations du site puis choisir **Réessayer**. Consulter **Réglages avancés → Diagnostic** ou ouvrir `/camera-test.html` sur le même site pour tester la caméra seule.
 
-Les images de la caméra, le film et les sons restent sur l’appareil. La détection charge le module MediaPipe compilé avec le site, WebAssembly depuis jsDelivr et les modèles depuis Google. [MediaPipe indique](https://github.com/google-ai-edge/mediapipe#privacy-notice) que ses API transmettent aussi à Google des mesures d’utilisation et de performance.
+Les images de la caméra, le film et les sons restent sur l’appareil. Les modes utilisant MediaPipe chargent le module compilé avec le site, WebAssembly depuis jsDelivr et les modèles depuis Google. [MediaPipe indique](https://github.com/google-ai-edge/mediapipe#privacy-notice) que ses API transmettent aussi à Google des mesures d’utilisation et de performance.
 
 ## Développement
 
@@ -59,7 +73,8 @@ La [description des cinq couches](doc/ARCHITECTURE.md) explique les dépendances
 | `operators/player.ts`, `controls.ts` | Piloter la vidéo, le plein écran et le partage |
 | `operators/settings.ts`, `debug.ts`, `zones.ts` | Relier la configuration, le diagnostic et le dessin |
 | `presenters/dom.ts`, `renderer.ts` | Accéder aux éléments typés et afficher les images dans WebGL |
-| `composables/presence-policy.ts`, `presence.ts` | Définir les modes, l’orientation, l’occupation et le délai de pause |
+| `composables/presence-policy.ts`, `presence.ts` | Définir les modes, les points de détection, l’occupation et le délai de pause |
+| `composables/overhead.ts`, `overhead-engine.ts` | Calibrer le fond et repérer les silhouettes en vue verticale |
 | `composables/camera-access.ts`, `camera-policy.ts` | Gérer l’autorisation, la durée de vie du flux et la cadence d’analyse |
 | `composables/inference.ts`, `detection-worker.ts`, `detection-types.ts`, `detector.ts` | Charger les modèles, analyser dans un worker avec repli sur le fil principal |
 | `composables/config.ts`, `settings-storage.ts`, `geometry.ts`, `score.ts` | Valider les réglages et les contours, calculer la vitesse et piloter le mixage |

@@ -24,6 +24,12 @@ Les chemins `/` et `/reglages` ouvrent le même lecteur. Le premier réserve l�
 
 **Exemple des zones** — [settings.ts](../src/operators/settings.ts) confie la sauvegarde à [settings-storage.ts](../src/composables/settings-storage.ts). Un tracé inachevé bloque **Enregistrer**. Une configuration inconnue ou modifiée depuis sa lecture bloque la sauvegarde. La session reste exportable en JSON. [zones.ts](../src/operators/zones.ts) transmet les contours. [geometry.ts](../src/composables/geometry.ts) vérifie les polygones et [presence-policy.ts](../src/composables/presence-policy.ts) décide qui est en interaction. Le rendu de l’aperçu ne décide jamais de la lecture.
 
+## Point de détection et vue verticale
+
+Le registre `anchors` de `presence-policy.ts` définit les choix de `settings.anchor`, leurs libellés et les conseils de cadrage. Le stockage local et le JSON v1 conservent cet identifiant. Une valeur absente reprend `feet`, une valeur inconnue bloque l’import. En mode zones, l’aperçu affiche uniquement le point blanc utilisé par `occupancy` pour chaque personne détectée, en attente, en interaction ou hors zone.
+
+Les quatre points anatomiques utilisent la pose MediaPipe. Le choix `overhead` libère ce moteur et réutilise le flux. [overhead-engine.ts](../src/composables/overhead-engine.ts) réduit les images de la caméra fixe. [overhead.ts](../src/composables/overhead.ts) compare chaque image au fond vide et calcule le centre des silhouettes, même immobiles. À l’activation ou au redémarrage, laisser le champ vide 2 secondes pour obtenir une série d’images stables. Le fond reste uniquement en mémoire pendant la session.
+
 ## Écrire les types avant le comportement
 
 1. Lire [tsconfig.json](../tsconfig.json), les types du module et ses appelants. Réutiliser ou dériver les contrats existants avec `Pick`, `Omit` ou un accès indexé quand c’est plus simple. Définir les entrées, la sortie et les cas d’échec avant d’implémenter.

@@ -10,6 +10,8 @@ export type WorkerResponse = WorkerSuccess | { type: 'error'; message: string };
 
 export interface DetectionEngine {
   readonly backend: string;
+  readonly calibrated?: boolean;
+  recalibrate?(): void;
   detect(
     video: HTMLVideoElement,
     timestamp: number,
