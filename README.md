@@ -2,6 +2,12 @@
 
 Lecteur vidéo WebGL piloté par la caméra. Le film d’essai *Dérive* s’ouvre en pause et demande la caméra immédiatement. Sur ordinateur, un visage ou un corps suffit. Sur mobile, le visage doit être orienté vers l’écran, avec une tolérance de 25° par défaut. La détection estime l’orientation de la tête.
 
+## Projeter le film
+
+À l’adresse `/`, l’écran reste noir pendant le chargement, puis seul le film apparaît. La projection ne montre ni titre, ni commandes, ni état, ni aide, ni curseur. Cliquer ou toucher le film demande le plein écran au navigateur. Si celui-ci le refuse, la projection occupe toute la fenêtre.
+
+**Sur ordinateur, appuyer sur X pour ouvrir ou fermer les réglages. Sur mobile, ouvrir directement `/reglages` sur le même site.** On peut aussi taper `/reglages` au clavier pendant la projection. Cette vue regroupe les commandes de caméra, de son et de partage, les erreurs et le diagnostic.
+
 ## Ouvrir dans Codex Desktop
 
 Copie cette phrase dans une conversation locale.
@@ -14,12 +20,13 @@ Avec une copie du projet ouverte et Node.js installé, une commande suffit. `npm
 
 ## Régler une installation
 
-1. Ouvrir **Réglages** ou appuyer sur **Espace**. L’aperçu montre le champ de la caméra dans le sens de la capture. Placer la caméra de façon à voir les pieds des visiteurs.
+1. Dans les réglages, placer la caméra de façon à voir les pieds des visiteurs dans l’aperçu.
 2. Activer **Utiliser les zones**. Choisir **Attente** ou **Interaction** et déplacer les points directement sur l’image. Pour remplacer un contour, choisir **Retracer**, poser de 3 à 24 points dans l’ordre, puis **Valider**.
 3. Vérifier les compteurs en traversant l’espace. L’attente hachurée est prioritaire en cas de chevauchement. Seules les personnes en interaction déclenchent le film. La position des pieds dans le cadre détermine la zone. Si la caméra bouge, vérifier à nouveau les contours.
 4. Ajuster **Foule** avec les boutons − et +. À partir du nombre choisi, l’accélération est maximale. Le modèle recherche jusqu’à 12 silhouettes. Des pieds cachés ou trop petits peuvent fausser le compte.
-5. Dans **Médias**, choisir une vidéo, une voix et éventuellement plusieurs pistes de contrebasse. Le sélecteur à côté du titre du film permet aussi de changer la vidéo. Préférer un MP4 H.264 avec audio AAC pour Safari et Chrome.
-6. Revenir au film et passer en plein écran pour masquer les commandes. **Échap** ou un toucher en haut à droite permet d’en sortir.
+5. Dans **Médias**, choisir une vidéo, une voix et éventuellement plusieurs pistes de contrebasse. Préférer un MP4 H.264 avec audio AAC pour Safari et Chrome.
+6. Dans **Réglages avancés → Cadrage**, le choix par défaut **Remplir l’écran** recadre l’image au centre sans la déformer. Choisir **Image entière** pour garder tous les bords, avec des bandes noires si nécessaire.
+7. Choisir **Enregistrer** pour sauvegarder et revenir au film, ou **Plein écran** à côté de **Médias** pour projeter directement. La croix **×** et les touches **X** ou **Échap** ferment aussi les réglages. Ces actions conservent les médias chargés. Sur mobile, après **Enregistrer**, utiliser le bouton de retour du navigateur pour rouvrir les réglages sans perdre le film.
 
 En mode installation, la vitesse augmente progressivement de 10 % à 100 % en 18 secondes pour une personne, en 6 secondes à partir de trois personnes. Le film reste sur sa dernière image après 0,8 seconde d’absence. À la prochaine entrée, il reprend à vitesse lente. Les **Réglages avancés** permettent de modifier ces valeurs, la boucle, le mode de détection, la tolérance du visage et le mixage.
 
@@ -27,9 +34,11 @@ Les familles de sons alternent à chaque visite par défaut. Les contrebasses en
 
 ## Sauvegarde et partage
 
-Les réglages et les noms de fichiers sont enregistrés dans le navigateur pour cette adresse. En cas d’erreur de sauvegarde ou de modification dans un autre onglet, exporter en JSON avant de recharger. Pour changer d’appareil ou de site, choisir **Exporter en JSON**, puis **Importer** sur l’autre appareil. Les médias doivent être sélectionnés à nouveau après rechargement. **Partager** envoie uniquement le lien du lecteur avec sa démo.
+Le navigateur enregistre automatiquement les réglages et les noms des fichiers pour ce site. En cas d’erreur de sauvegarde ou de modification dans un autre onglet, exporter en JSON avant de recharger. Pour changer d’appareil ou de site, choisir **Exporter en JSON**, puis **Importer** sur l’autre appareil. Après un rechargement, sélectionner à nouveau les médias marqués **Relier**. **Partager le lien** envoie uniquement l’adresse de la projection `/`.
 
-Les images de la caméra, le film et les sons restent sur l’appareil. La détection charge le module MediaPipe compilé avec le site, WebAssembly depuis jsDelivr et les modèles depuis Google. [MediaPipe indique](https://github.com/google-ai-edge/mediapipe#privacy-notice) que ses API transmettent aussi à Google des mesures d’utilisation et de performance. Le bouton caméra coupe le flux et suspend la lecture. En cas de refus, vérifier les autorisations du site puis choisir **Réessayer**. Le [test caméra](https://presence-cinema-1122.gabrielstuff.chatgpt.site/camera-test.html) isole la demande native.
+Dans les réglages, le bouton caméra coupe le flux et suspend la lecture. En cas de refus, vérifier les autorisations du site puis choisir **Réessayer**. Consulter **Réglages avancés → Diagnostic** ou ouvrir `/camera-test.html` sur le même site pour tester la caméra seule.
+
+Les images de la caméra, le film et les sons restent sur l’appareil. La détection charge le module MediaPipe compilé avec le site, WebAssembly depuis jsDelivr et les modèles depuis Google. [MediaPipe indique](https://github.com/google-ai-edge/mediapipe#privacy-notice) que ses API transmettent aussi à Google des mesures d’utilisation et de performance.
 
 ## Développement
 
@@ -45,7 +54,7 @@ La [description des cinq couches](doc/ARCHITECTURE.md) explique les dépendances
 
 | Emplacement dans `src/` | Responsabilité |
 | --- | --- |
-| `pages/main.ts` | Démarrer le lecteur et signaler un échec |
+| `pages/main.ts` | Démarrer le lecteur et signaler un échec dans les réglages |
 | `orchestrators/app.ts`, `camera-test.ts` | Coordonner le lecteur ou tester la caméra isolément |
 | `operators/player.ts`, `controls.ts` | Piloter la vidéo, le plein écran et le partage |
 | `operators/settings.ts`, `debug.ts`, `zones.ts` | Relier la configuration, le diagnostic et le dessin |

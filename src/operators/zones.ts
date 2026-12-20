@@ -200,5 +200,11 @@ export function createZones(svg: SVGSVGElement, onChange: (zones: Zones) => void
   svg.addEventListener('pointercancel', abortDrag);
   svg.addEventListener('lostpointercapture', abortDrag);
   new ResizeObserver(() => render()).observe(svg);
-  return { update, cancel };
+  return {
+    update,
+    cancel,
+    get pending() {
+      return draft !== null || drag !== null;
+    },
+  };
 }

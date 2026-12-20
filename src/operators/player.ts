@@ -15,7 +15,6 @@ const stamp = (seconds: number) => {
 export function createPlayer(movie: HTMLVideoElement, { loadDemo, onLoad, onNotice }: PlayerEvents) {
   const authorize = byId('authorize');
   const seek = byId('seek', HTMLInputElement);
-  const placeholder = byId('placeholder');
   let fileUrl: string | undefined;
   let download: AbortController | undefined;
   let pending: Promise<void> | null = null;
@@ -65,8 +64,6 @@ export function createPlayer(movie: HTMLVideoElement, { loadDemo, onLoad, onNoti
     }
     movie.toggleAttribute('data-demo', !selected);
     byId('filename').textContent = selected?.name ?? 'Dérive';
-    byId('edition').textContent = selected ? 'Film local' : 'Film d’essai';
-    placeholder.hidden = false;
     // Ask while the file is selected, even if Safari defers video events.
     onLoad();
     let source: Blob | undefined = selected;
@@ -78,7 +75,6 @@ export function createPlayer(movie: HTMLVideoElement, { loadDemo, onLoad, onNoti
         if (signal.aborted) return;
       } catch {
         if (signal.aborted) return;
-        placeholder.hidden = true;
         onNotice('Film d’essai indisponible. Recharge la page ou choisis une vidéo.');
         return;
       }
@@ -87,12 +83,8 @@ export function createPlayer(movie: HTMLVideoElement, { loadDemo, onLoad, onNoti
     movie.src = fileUrl;
   }
 
-  movie.onloadeddata = () => {
-    placeholder.hidden = true;
-  };
   movie.onerror = () => {
     sync(false);
-    placeholder.hidden = true;
     onNotice('Format illisible. Essayez un MP4 H.264 avec audio AAC.');
   };
   authorize.onclick = retry;

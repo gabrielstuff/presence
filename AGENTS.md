@@ -7,7 +7,7 @@ Ce fichier s’applique à tout le dépôt. Pour installer, suivre [le démarrag
 - Pour une demande d’installation ou d’essai, vérifier le dossier, Git, Node et npm. Examiner la version indiquée dans `.node-version`. Utiliser le gestionnaire Node existant s’il est disponible. Préserver les outils système et expliquer un éventuel prérequis manquant en français simple.
 - Réutiliser la bonne copie du projet ou cloner `https://github.com/gabrielstuff/presence.git` dans un dossier libre. Une fois le dépôt ouvert, relire ce fichier. Ne jamais écraser un dossier existant.
 - Lancer `npm start` à la racine. Le premier lancement utilise `npm ci`, vérifie le code puis ouvre Vite+ sur localhost. Vérifier la réponse de l’URL effective et donner cette adresse à l’utilisateur. Laisser le serveur accessible pour ses essais. Sans interface graphique, utiliser le lien affiché par Vite.
-- L’installation et les réglages de l’artiste se font localement. Éviter les changements de sources, de branche et de configuration distante pour ces demandes. Pour une simple modification de salle, privilégier **Réglages** et l’export JSON.
+- L’installation et les réglages de l’artiste se font localement. Éviter les changements de sources, de branche et de configuration distante pour ces demandes. Pour une simple modification de salle, ouvrir `/reglages` ou appuyer sur **X**, puis exporter le JSON.
 
 ## Protéger la version de départ
 
@@ -20,7 +20,7 @@ Ce fichier s’applique à tout le dépôt. Pour installer, suivre [le démarrag
 
 ## Repères
 
-- **Sources** — `src/` est le répertoire éditable. Le supprimer ferait perdre le code et le film d’essai. Vite+ écrit dans `build/`, qui peut être régénéré. Conserver les deux entrées HTML et le worker lors des changements de compilation.
+- **Sources** — `src/` est le répertoire éditable. Le supprimer ferait perdre le code et le film d’essai. Vite+ écrit dans `build/`, qui peut être régénéré. Préserver le worker et l’accès direct à `/`, `/reglages` et `/camera-test.html` lors des changements de compilation.
 - **Environnement** — respecter [`.node-version`](.node-version) et [`package-lock.json`](package-lock.json). Utiliser npm et les scripts de [`package.json`](package.json). Le binaire local `vp` lance Vite. Aucun serveur applicatif n’est requis.
 - **Langage** — écrire en TypeScript strict et en modules ESM dans les sources, les tests et la configuration Vite+. Garder les imports locaux en `.ts` et les imports de types explicites. Le code des tests doit pouvoir être exécuté par Node avec effacement des types.
 - **Dépôt public** — laisser hors de Git les identifiants, diagnostics de visiteurs, médias personnels, exports de salle, profils de navigateur et résultats de tests. La démo `src/demo.mp4` fait partie du produit.
@@ -30,8 +30,10 @@ Ce fichier s’applique à tout le dépôt. Pour installer, suivre [le démarrag
 1. Charger la vidéo en pause et demander la caméra dès son chargement, sans bouton de démarrage. Garder la récupération après refus, l’arrêt explicite et la libération des pistes.
 2. Préserver la distinction entre présence sur ordinateur, orientation de la tête sur mobile et zones d’installation. Compter chaque personne une fois à partir de la position de ses pieds dans le cadre normalisé de la caméra. L’attente l’emporte sur l’interaction.
 3. Une absence prolongée fige la position du film. En installation, la prochaine visite relance la montée en vitesse. Une réponse tardive d’un ancien flux ne doit jamais relancer le lecteur.
-4. Garder l’interface, la démo et les aperçus caméra en niveaux de gris. Distinguer les zones par les traits et les hachures. Respecter les couleurs du film importé. Conserver **Réglages** au toucher et **Espace** hors des contrôles de saisie.
-5. Le traitement caméra et les médias restent locaux. Le JSON contient les réglages et les noms de fichiers. Préserver la lecture des configurations précédentes. Une valeur illisible, plus récente ou modifiée ailleurs doit rester intacte. Vérifier les données externes avant de remplacer l’état actif.
+4. Réserver `/` à la projection. Afficher du noir au chargement, puis le film seul, sans titre, curseur, commandes, état ni aide. Un clic ou un toucher demande le plein écran natif. En cas de refus, garder le film plein cadre. Préserver ses proportions et ses couleurs. Par défaut, recadrer au centre. **Image entière** conserve tous les bords.
+5. Accéder aux réglages uniquement par `/reglages` ou **X**. **X** bascule entre les deux vues, **Échap** ferme les réglages. Réserver les erreurs, le diagnostic et les commandes aux réglages. **Partager** cible `/`. Maintenir la sauvegarde automatique. **Enregistrer** sauvegarde et revient à la projection. **Plein écran** ferme les réglages pour projeter. Conserver les médias en mémoire lors de ces changements de vue.
+6. Garder l’interface, la démo et les aperçus caméra en niveaux de gris. Distinguer les zones par les traits et les hachures.
+7. Le traitement caméra et les médias restent locaux. Le JSON contient les réglages et les noms de fichiers. Préserver la lecture des configurations précédentes. Une valeur illisible, plus récente ou modifiée ailleurs doit rester intacte. Vérifier les données externes avant de remplacer l’état actif.
 
 ## Modifier le code
 

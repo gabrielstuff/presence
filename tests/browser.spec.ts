@@ -17,13 +17,16 @@ test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
 });
 
-test('a missing startup script never implies that the camera was requested', async ({ page }) => {
+test('a missing startup script keeps projection black and shows help only in settings', async ({ page }) => {
   await page.route('**/*.js', route => route.abort());
   await page.goto('/');
-  const message = page.locator('#message');
-  await expect(message).toBeVisible();
-  await expect(message).toHaveText('Chargement… Si le lecteur reste bloqué, rechargez la page.');
+  await expect(page.locator('#film')).toBeVisible();
+  await expect(page.locator('#film')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  await expect(page.locator('body')).toHaveText('', { useInnerText: true });
+  await expect(page.locator('button:visible, input:visible, a:visible')).toHaveCount(0);
   await expect(page.locator('#source')).toHaveJSProperty('paused', true);
+  await page.goto('/reglages');
+  await expect(page.getByText(/rechargez la page/i).filter({ visible: true })).toBeVisible();
 });
 
 for (const { initial, alternate, photo } of [
@@ -37,6 +40,9 @@ for (const { initial, alternate, photo } of [
     test(`auto-start, pause, resume, stop and switch to ${alternate}`, async ({ page }) => {
       await installCamera(page, photo);
       await page.goto('/');
+      await expect.poll(() => page.evaluate(() => window.requests)).toBe(1);
+      await expect(page.locator('#debug')).toBeHidden();
+      await page.keyboard.press('x');
       const movie = page.locator('#source');
       const position = () => movie.evaluate((video: HTMLVideoElement) => video.currentTime);
       const presence = page.locator('#presence');
@@ -62,7 +68,6 @@ for (const { initial, alternate, photo } of [
       await expect.poll(position).toBeGreaterThan(pausedAt);
 
       if (mobile) {
-        await page.locator('#toggleDebug').tap();
         await page.locator('#advanced > summary').tap();
         await expect(page.locator('#angleSettings')).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -72,7 +77,6 @@ for (const { initial, alternate, photo } of [
         await expect(movie).toHaveJSProperty('paused', true);
         await page.locator('#angle').fill('25');
         await expect(movie).toHaveJSProperty('paused', false);
-        await page.locator('#closeDebug').tap();
       }
 
       await page.locator('#file').setInputFiles(demo);
@@ -83,12 +87,12 @@ for (const { initial, alternate, photo } of [
       await expect(movie).toHaveJSProperty('paused', true);
       expect(await page.evaluate(() => window.track.readyState)).toBe('ended');
 
-      await page.locator('#toggleDebug').click();
       if (!(await page.locator('#mode').isVisible())) await page.locator('#advanced > summary').click();
       await page.selectOption('#mode', alternate);
       await expect(page.locator('#angleSettings')).toBeHidden();
-      await page.locator('#closeDebug').click();
       await page.locator('#start').click();
+      await page.locator('#closeDebug').click();
+      await expect(page.locator('#debug')).toBeHidden();
       await expect(movie).toHaveJSProperty('paused', false, { timeout: 60_000 });
       expect(await page.evaluate(() => window.requests)).toBe(2);
     });
@@ -97,8 +101,7 @@ for (const { initial, alternate, photo } of [
 
 test('the setup and standalone camera previews both stay monochrome', async ({ page }) => {
   await installCamera(page, 'portrait.jpg');
-  await page.goto('/');
-  await page.locator('#toggleDebug').click();
+  await page.goto('/reglages');
   await expect(page.locator('#cameraPreview')).toHaveCSS('filter', 'grayscale(1)');
   await page.goto('/camera-test.html');
   await page.locator('#test').click();
@@ -119,7 +122,7 @@ test('a late permission grant cannot reopen a stopped camera', async ({ page }) 
         };
       });
   });
-  await page.goto('/');
+  await page.goto('/reglages');
   await page.waitForFunction(() => !!window.grant);
   await page.locator('#stop').click();
   await page.evaluate(() => window.grant());
@@ -146,7 +149,7 @@ test.describe('Chrome', () => {
       };
     });
     await context.grantPermissions([], { origin: baseURL });
-    await page.goto('/');
+    await page.goto('/reglages');
     const help = page.locator('#cameraHelp');
     await expect(help).toBeVisible();
     expect(await page.evaluate(() => window.gestures)).toEqual([false]);
@@ -174,43 +177,47 @@ test.describe('Chrome', () => {
     await page.route('**/parent-test', route =>
       route.fulfill({
         contentType: 'text/html',
-        body: `<iframe src="/" allow="camera 'none'"></iframe>`,
+        body: `<iframe src="/reglages" allow="camera 'none'"></iframe>`,
       }),
     );
     await page.goto('/parent-test');
     const frame = page.frameLocator('iframe');
     await expect(frame.locator('#cameraHelp')).toBeVisible();
-    await expect(frame.locator('#openDirect')).toHaveAttribute('href', baseURL + '/');
+    await expect(frame.locator('#openDirect')).toHaveJSProperty('href', baseURL + '/');
   });
 
-  test('debug shortcuts, fullscreen fallback and context loss', async ({ page }) => {
+  test('settings shortcuts, fullscreen fallback and context loss', async ({ page }) => {
     await page.addInitScript(() => {
       MediaDevices.prototype.getUserMedia = () =>
         Promise.reject(new DOMException('denied', 'NotAllowedError'));
+      Object.defineProperty(Element.prototype, 'requestFullscreen', { value: undefined });
     });
-    await page.goto('/');
+    await page.goto('/reglages');
     await expect(page.locator('#cameraHelp')).toBeVisible();
-    await page.keyboard.press('Space');
-    await expect(page.locator('#debug')).toBeVisible();
+    const settings = page.locator('#debug');
     await page.locator('#advanced > summary').click();
-    await page.locator('#pause').press('Space');
-    await expect(page.locator('#debug')).toBeVisible();
-    await page.locator('#closeDebug').click();
-    const screen = page.locator('#screen');
-    await screen.evaluate(element => {
-      Object.defineProperty(element, 'requestFullscreen', { value: undefined });
-    });
-    await page.locator('#fullscreen').click();
-    await expect(screen).toHaveClass(/theater/);
+    await page.locator('#pause').press('x');
+    await expect(settings).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(screen).not.toHaveClass(/theater/);
+    await expect(settings).toBeHidden();
+    await page.keyboard.press('Space');
+    await expect(settings).toBeHidden();
+    await page.keyboard.press('x');
+    await expect(settings).toBeVisible();
+    await page.locator('#fullscreen').click();
+    await expect(settings).toBeHidden();
+    await expect(page.locator('#film')).toBeVisible();
     await page.locator('#film').evaluate((canvas: HTMLCanvasElement) => {
       const extension = canvas.getContext('webgl')?.getExtension('WEBGL_lose_context');
       if (!extension) throw new Error('WebGL context loss is unavailable');
       extension.loseContext();
     });
     await expect(page.locator('#start')).toBeDisabled();
-    await expect(page.locator('#message')).toContainText('WebGL');
+    const message = page.locator('#message');
+    await expect(message).toBeHidden();
+    await page.keyboard.press('x');
+    await expect(message).toBeVisible();
+    await expect(message).toContainText('WebGL');
   });
 });
 
@@ -244,7 +251,7 @@ test('late models and frames cannot affect the current camera after a restart or
     }
     Object.defineProperty(window, 'Worker', { value: ControlledWorker });
   });
-  await page.goto('/');
+  await page.goto('/reglages');
   await page.waitForFunction(() => window.finishOld !== undefined);
   await page.locator('#stop').click();
   await page.locator('#start').click();

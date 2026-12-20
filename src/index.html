@@ -8,120 +8,20 @@
       name="description"
       content="Présence, un film qui s’anime au rythme des visiteurs. Une installation interactive dans le navigateur."
     />
-    <link rel="icon" href="./presence.svg" />
+    <link rel="icon" href="/presence.svg" />
     <title>Présence</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <main id="screen">
       <canvas id="film" aria-label="Film interactif"></canvas>
-      <div id="placeholder">Chargement du film…</div>
-      <div id="controls" class="chrome">
-        <header>
-          <h1><img src="./presence.svg" alt="" width="34" height="34" />Présence</h1>
-          <button id="share" aria-label="Partager le lien" title="Partager le lien">
-            <svg viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3.5v11h17V10H19" /></svg>
-          </button>
-          <button
-            id="toggleDebug"
-            class="pill"
-            aria-expanded="false"
-            aria-controls="debug"
-            title="Réglages et diagnostic (Espace)"
-          >
-            <svg viewBox="0 0 24 24">
-              <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
-              <circle cx="8.5" cy="7" r="2.5" />
-              <circle cx="15.5" cy="17" r="2.5" />
-            </svg>
-            Réglages
-          </button>
-        </header>
-        <div class="status">
-          <div class="line">
-            <span id="signal"></span>
-            <span id="message" role="status">Chargement… Si le lecteur reste bloqué, rechargez la page.</span>
-            <span id="presence" hidden></span>
-            <button
-              id="stop"
-              class="icon"
-              hidden
-              disabled
-              aria-label="Arrêter la caméra"
-              title="Arrêter la caméra"
-            >
-              <svg viewBox="0 0 24 24">
-                <rect x="2" y="6" width="13" height="12" rx="2" />
-                <path d="m15 10 7-4v12l-7-4" />
-              </svg>
-            </button>
-            <button id="start" hidden>Réessayer</button>
-            <details id="cameraHelp" hidden>
-              <summary aria-label="Aide caméra">?</summary>
-              <section>
-                <p>
-                  Dans Safari sur iPhone, ouvre le menu de la page, puis Réglages du site web → Caméra →
-                  Autoriser.
-                </p>
-                <a id="openDirect" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet ↗</a>
-                <a href="camera-test.html">Tester la caméra seule ↗</a>
-              </section>
-            </details>
-          </div>
-          <button id="authorize" class="pill" hidden>Autoriser la lecture</button>
-        </div>
-        <div id="shareFallback" hidden>
-          <label for="shareUrl">Lien du lecteur</label>
-          <input id="shareUrl" readonly />
-          <button id="closeShare" aria-label="Fermer">×</button>
-        </div>
-        <footer>
-          <div class="caption">
-            <div class="work">
-              <span class="overline" id="edition">Film d’essai</span>
-              <div id="filename" dir="auto">Dérive</div>
-            </div>
-            <button id="choose" aria-label="Choisir une vidéo" title="Choisir une vidéo">
-              <svg viewBox="0 0 24 24">
-                <path d="M3 19V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v2M3 20l3-9h16l-3 9z" />
-              </svg>
-            </button>
-            <span id="badge" class="overline">En pause</span>
-          </div>
-          <div class="transport">
-            <span id="time">00:00</span>
-            <div class="track">
-              <input
-                id="seek"
-                type="range"
-                min="0"
-                max="100"
-                step="any"
-                value="0"
-                aria-label="Position dans le film"
-              />
-            </div>
-            <span id="duration">00:00</span>
-            <button id="sound" aria-label="Activer le son" title="Son" aria-pressed="false">
-              <svg viewBox="0 0 24 24">
-                <path d="M3 9h4l5-4v14l-5-4H3z" />
-                <path class="off" d="m16 10 5 5m0-5-5 5" />
-                <path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12" />
-              </svg>
-            </button>
-            <button id="fullscreen" aria-label="Plein écran" title="Plein écran">
-              <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></svg>
-            </button>
-          </div>
-        </footer>
-      </div>
-      <button id="exit" aria-label="Quitter le plein écran">×</button>
-      <section id="debug" hidden aria-label="Réglages et diagnostic">
+      <section id="debug" hidden tabindex="-1" aria-label="Réglages et diagnostic">
         <div class="atelier">
           <header>
             <h2>Réglages</h2>
             <span class="saved" id="saved" role="status"></span>
-            <button id="closeDebug" class="pill">Retour au film <span>×</span></button>
+            <button id="save" class="pill" title="Enregistrer et revenir au film">Enregistrer</button>
+            <button id="closeDebug" aria-label="Retour au film" title="Retour au film (X ou Échap)">×</button>
           </header>
           <div class="columns">
             <div class="view">
@@ -136,10 +36,32 @@
                   <svg id="zones" viewBox="0 0 1000 1000" preserveAspectRatio="none" hidden></svg>
                 </div>
               </div>
-              <div class="line between previewBar">
-                <span id="counts" class="overline"></span>
-                <button id="cameraAction"></button>
+              <div class="line previewBar">
+                <div class="status">
+                  <div class="line">
+                    <span id="signal"></span>
+                    <span id="message" role="status"
+                      >Chargement… Si le lecteur reste bloqué, rechargez la page.</span
+                    >
+                    <span id="presence" hidden></span>
+                  </div>
+                  <span id="counts" class="overline"></span>
+                </div>
+                <button id="stop" hidden disabled>Arrêter la caméra</button>
+                <button id="start" hidden>Réessayer</button>
               </div>
+              <details id="cameraHelp" hidden>
+                <summary>Aide caméra</summary>
+                <section>
+                  <p>
+                    Dans Safari sur iPhone, ouvre le menu de la page, puis Réglages du site web → Caméra →
+                    Autoriser.
+                  </p>
+                  <a id="openDirect" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet</a>
+                  <a href="/camera-test.html">Tester la caméra seule</a>
+                </section>
+              </details>
+
               <div id="zoneTools" hidden>
                 <div class="line tools">
                   <button id="editWait" class="pill">Attente</button>
@@ -167,7 +89,48 @@
                 </div>
                 <p id="crowdHint"></p>
               </div>
-              <h3>Médias</h3>
+              <div class="line mediaHeading">
+                <h3>Médias</h3>
+                <button id="share" aria-label="Partager le lien" title="Partager le lien">
+                  <svg viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3.5v11h17V10H19" /></svg>
+                </button>
+                <button id="fullscreen" aria-label="Plein écran" title="Plein écran">
+                  <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></svg>
+                </button>
+              </div>
+              <div id="shareFallback" hidden>
+                <label for="shareUrl">Lien du lecteur</label>
+                <input id="shareUrl" readonly />
+                <button id="closeShare" aria-label="Fermer">×</button>
+              </div>
+
+              <div class="line caption">
+                <span id="filename" dir="auto">Dérive</span>
+                <span id="badge" class="overline">En pause</span>
+              </div>
+              <div class="transport">
+                <span id="time">00:00</span>
+                <div class="track">
+                  <input
+                    id="seek"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="any"
+                    value="0"
+                    aria-label="Position dans le film"
+                  />
+                </div>
+                <span id="duration">00:00</span>
+                <button id="sound" aria-label="Activer le son" title="Son" aria-pressed="false">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M3 9h4l5-4v14l-5-4H3z" />
+                    <path class="off" d="m16 10 5 5m0-5-5 5" />
+                    <path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12" />
+                  </svg>
+                </button>
+              </div>
+              <button id="authorize" class="pill" hidden>Autoriser la lecture</button>
               <div id="media">
                 <input id="file" type="file" accept="video/*" hidden />
                 <input id="voice" type="file" accept="audio/*" hidden />
@@ -177,6 +140,10 @@
               <p>Les fichiers restent sur cet appareil. Après rechargement, sélectionne-les à nouveau.</p>
               <details id="advanced">
                 <summary>Réglages avancés</summary>
+                <label
+                  >Cadrage
+                  <select id="fit"></select>
+                </label>
                 <label
                   >Détection
                   <select id="mode"></select
@@ -199,8 +166,8 @@
                 </details>
               </details>
               <div class="line files">
-                <button id="export" class="pill">Exporter en JSON ↓</button>
-                <button id="import">Importer ↑</button>
+                <button id="export" class="pill">Exporter en JSON</button>
+                <button id="import">Importer</button>
                 <input type="file" id="json" accept=".json,application/json" hidden />
               </div>
               <p id="configNote" role="status">Le fichier contient les réglages et les noms des médias.</p>
@@ -211,6 +178,6 @@
     </main>
     <video id="camera" class="texture-source" muted playsinline></video>
     <video id="source" muted playsinline preload="auto" class="texture-source"></video>
-    <script type="module" src="./pages/main.ts"></script>
+    <script type="module" src="/pages/main.ts"></script>
   </body>
 </html>

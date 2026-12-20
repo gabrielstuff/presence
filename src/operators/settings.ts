@@ -2,6 +2,7 @@ import {
   type Config,
   type MediaKind,
   defaults,
+  fits,
   mediaLabels,
   mixes,
   parseConfig,
@@ -36,21 +37,35 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
   const drawing = byId('zones', SVGSVGElement);
   const zones = createZones(drawing, points => {
     Object.assign(config, points);
-    save('zones');
+    autosave('zones');
   });
   const selected = new Set<MediaKind>();
   const modeSelect = byId('mode', HTMLSelectElement);
   const zoneSwitch = byId('useZones', HTMLInputElement);
   const loop = byId('loop', HTMLInputElement);
+  const fit = byId('fit', HTMLSelectElement);
   const mix = byId('mix', HTMLSelectElement);
   const restart = byId('restart', HTMLSelectElement);
 
-  function save(key: Change) {
-    showStatus(storage.save(config));
+  function persist(): boolean {
+    const warning = storage.save(config);
+    showStatus(warning);
+    return warning === null;
+  }
+
+  function autosave(key: Change) {
+    persist();
     onChange(key);
   }
 
+  function save(): boolean {
+    if (!zones.pending) return persist();
+    showStatus('Valide ou annule le tracé avant d’enregistrer.');
+    return false;
+  }
+
   for (const [id, mode] of Object.entries(modes)) modeSelect.add(new Option(mode.label, id));
+  for (const [id, label] of fits) fit.add(new Option(label, id));
   for (const [id, label] of mixes) mix.add(new Option(label, id));
   restart.add(new Option(restartLabels[0], 'true'));
   restart.add(new Option(restartLabels[1], 'false'));
@@ -59,7 +74,7 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
     config.mode = id;
     zones.cancel();
     refresh();
-    save('mode');
+    autosave('mode');
   }
 
   modeSelect.onchange = () => {
@@ -73,7 +88,7 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
     byId(id).onclick = () => {
       config.crowd += delta;
       refresh();
-      save('crowd');
+      autosave('crowd');
     };
   }
   const sliders = ranges.map(({ key, label: title, min, max, step, unit, section }) => {
@@ -91,23 +106,29 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
       if (key === 'group') config.settings.solo = Math.max(config.settings.solo, input.valueAsNumber);
       if (key === 'solo') config.settings.group = Math.min(config.settings.group, input.valueAsNumber);
       refresh();
-      save(key);
+      autosave(key);
     };
     return { key, input, out, unit };
   });
   loop.onchange = () => {
     config.settings.loop = loop.checked;
-    save('loop');
+    autosave('loop');
+  };
+  fit.onchange = () => {
+    const choice = fits.find(([key]) => key === fit.value);
+    if (!choice) return;
+    config.settings.fit = choice[0];
+    autosave('fit');
   };
   mix.onchange = () => {
     const choice = mixes.find(([key]) => key === mix.value);
     if (!choice) return;
     config.settings.mix = choice[0];
-    save('mix');
+    autosave('mix');
   };
   restart.onchange = () => {
     config.settings.restart = restart.value === 'true';
-    save('restart');
+    autosave('restart');
   };
 
   function choose(kind: MediaKind, files: File[]) {
@@ -115,7 +136,7 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
     if (files.length) selected.add(kind);
     else selected.delete(kind);
     refresh();
-    save('media');
+    autosave('media');
     onFiles(kind, files);
   }
 
@@ -142,7 +163,6 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
     byId('media').append(row);
     return { kind, detail, remove };
   });
-  byId('choose').onclick = () => byId('file').click();
 
   function refresh() {
     const mode = modes[config.mode];
@@ -171,6 +191,7 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
       out.value = s[key].toLocaleString('fr') + unit;
     }
     loop.checked = s.loop;
+    fit.value = s.fit;
     mix.value = s.mix;
     restart.value = String(s.restart);
     for (const { kind, detail, remove } of rows) {
@@ -179,7 +200,7 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
       detail.textContent = name
         ? (selected.has(kind) ? '' : 'Relier · ') + name
         : kind === 'film'
-          ? 'Dérive · Remplacer ↗'
+          ? 'Remplacer'
           : 'Ajouter +';
       detail.title = names.join('\n');
       remove.hidden = !name;
@@ -218,7 +239,7 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
       onFiles(kind, []);
     }
     refresh();
-    save(previous.mode === config.mode ? 'zones' : 'mode');
+    autosave(previous.mode === config.mode ? 'zones' : 'mode');
     byId('configNote').textContent = 'Réglages importés. Sélectionne les fichiers marqués « Relier ».';
   };
   refresh();
@@ -227,5 +248,6 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
       return config;
     },
     cancel: zones.cancel,
+    save,
   };
 }

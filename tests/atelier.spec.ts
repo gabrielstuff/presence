@@ -28,8 +28,7 @@ test('installation: waiting, solo playback, group acceleration and pause', async
   });
   await installCamera(page, 'pose.jpg', [[0, 0]]);
 
-  await page.goto('/');
-  await page.locator('#toggleDebug').click();
+  await page.goto('/reglages');
   await expect(page.locator('#useZones')).toBeChecked();
   const counts = page.locator('#counts');
   const movie = page.locator('#source');

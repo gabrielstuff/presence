@@ -53,6 +53,10 @@ export const ranges = [
     section: 'timing',
   },
 ] as const;
+export const fits = [
+  ['cover', 'Remplir l’écran'],
+  ['contain', 'Image entière'],
+] as const;
 export const mixes = [
   ['alternate', 'Alterner à chaque entrée'],
   ['both', 'Superposer'],
@@ -74,7 +78,7 @@ export interface Config extends Zones {
   version: 1;
   mode: ModeId;
   crowd: number;
-  settings: RangeValues & { mix: Mix; restart: boolean; loop: boolean };
+  settings: RangeValues & { mix: Mix; restart: boolean; loop: boolean; fit: (typeof fits)[number][0] };
   media: Record<MediaKind, string[]>;
 }
 
@@ -118,7 +122,7 @@ export function defaults(mode: ModeId): Config {
       [0.95, 0.9],
       [0.285, 0.9],
     ],
-    settings: { ...initialRanges, mix: 'alternate', restart: true, loop: true },
+    settings: { ...initialRanges, mix: 'alternate', restart: true, loop: true, fit: 'cover' },
     media: { film: [], voice: [], bass: [] },
   };
 }
@@ -158,6 +162,11 @@ export function parseConfig(text: string): Config {
   config.settings.restart = restart === true || restart === restartLabels[0];
   check(settings.loop === undefined || typeof settings.loop === 'boolean');
   config.settings.loop = settings.loop ?? true;
+  if (settings.fit !== undefined) {
+    const fit = fits.find(([key]) => key === settings.fit);
+    check(fit);
+    config.settings.fit = fit[0];
+  }
   for (const [kind] of mediaLabels) {
     const names = media[kind];
     check(isFileList(names) && (kind === 'bass' || names.length <= 1));

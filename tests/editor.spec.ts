@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
       throw new DOMException('denied', 'NotAllowedError');
     };
   });
-  await page.goto('/');
+  await page.goto('/reglages');
   await expect(page.locator('#cameraHelp')).toBeVisible();
 });
 
@@ -34,7 +34,6 @@ test.afterEach(async ({ page }) => {
 
 test('touch zones, save locally, export, import and reject malformed JSON', async ({ page }) => {
   const state = async () => parseConfig(await localSettings(page));
-  await page.locator('#toggleDebug').tap();
   await page.locator('#useZones').tap();
   await page.locator('#editWait').tap();
   await page.locator('#redraw').tap();
@@ -58,7 +57,6 @@ test('touch zones, save locally, export, import and reject malformed JSON', asyn
   const exported: unknown = JSON.parse(buffer.toString());
   expect(exported).toEqual(saved);
   await page.reload();
-  await page.locator('#toggleDebug').tap();
   await expect(page.locator('#useZones')).toBeChecked();
   await expect(page.locator('#crowd')).toHaveText('4');
   await page.locator('#minus').tap();
@@ -87,6 +85,9 @@ async function checkBlockedSave(page: Page, original: string, expected: Config) 
   await expect(warning).toHaveAttribute('data-state', 'error');
   await expect(warning).toBeVisible();
   await expect(warning).toContainText('JSON');
+  await page.locator('#save').tap();
+  await expect(page.locator('#debug')).toBeVisible();
+  await expect(warning).toHaveAttribute('data-state', 'error');
   const exported: unknown = JSON.parse((await exportSettings(page)).toString());
   expect(exported).toEqual(expected);
   expect(await localSettings(page)).toBe(original);
@@ -99,7 +100,6 @@ test('reload and edits preserve malformed and future local settings byte for byt
     await page.reload();
     await expect(page.locator('#cameraHelp')).toBeVisible();
     expect(await localSettings(page)).toBe(json);
-    await page.locator('#toggleDebug').tap();
     await expect(page.locator('#useZones')).not.toBeChecked();
     await page.locator('#useZones').tap();
     await checkBlockedSave(page, json, defaults('installation'));
@@ -107,7 +107,6 @@ test('reload and edits preserve malformed and future local settings byte for byt
 });
 
 test('a full storage quota preserves the last save and still allows exporting edits', async ({ page }) => {
-  await page.locator('#toggleDebug').tap();
   await page.locator('#useZones').tap();
   const saved = await localSettings(page);
   const config = parseConfig(saved);
