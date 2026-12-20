@@ -3,8 +3,18 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#101010" />
   <title>Test caméra · Présence</title>
   <style>
+    :root {
+      color-scheme: dark;
+      accent-color: white;
+      -webkit-tap-highlight-color: #ffffff30;
+    }
+    ::selection {
+      background: white;
+      color: black;
+    }
     body {
       font: 17px system-ui;
       background: #101010;
@@ -36,6 +46,7 @@
     }
     video {
       display: block;
+      filter: grayscale(1);
       width: 100%;
       max-height: 45vh;
       object-fit: contain;

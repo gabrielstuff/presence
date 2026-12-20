@@ -116,6 +116,17 @@ for (const { initial, alternate, photo } of [
   });
 }
 
+test('the setup and standalone camera previews both stay monochrome', async ({ page }) => {
+  await installCamera(page, 'portrait.jpg');
+  await page.goto('/');
+  await page.locator('#toggleDebug').click();
+  await expect(page.locator('#cameraPreview')).toHaveCSS('filter', 'grayscale(1)');
+  await page.goto('/camera-test.html');
+  await page.locator('#test').click();
+  await expect(page.locator('#preview')).toHaveJSProperty('paused', false);
+  await expect(page.locator('#preview')).toHaveCSS('filter', 'grayscale(1)');
+});
+
 test('a late permission grant cannot reopen a stopped camera', async ({ page }) => {
   await page.addInitScript(() => {
     MediaDevices.prototype.getUserMedia = () =>
