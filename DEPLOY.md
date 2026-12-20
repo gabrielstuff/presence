@@ -1,6 +1,6 @@
 # Déployer Présence sur Cloudflare
 
-Le Worker `presence` sert les fichiers statiques de `build/`. [Wrangler](wrangler.jsonc) déclare le domaine [présence.echo-null.com](https://xn--prsence-cya.echo-null.com/), écrit en Punycode dans la configuration. Les sources restent dans `dist/`.
+Le Worker `presence` sert les fichiers statiques de `build/`. [Wrangler](wrangler.jsonc) déclare le domaine [presence.echo-null.com](https://presence.echo-null.com/). Les sources restent dans `dist/`.
 
 ## Vérification locale
 

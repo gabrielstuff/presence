@@ -6,6 +6,6 @@
     "directory": "./build"
   },
   "routes": [
-    { "pattern": "xn--prsence-cya.echo-null.com", "custom_domain": true }
+    { "pattern": "presence.echo-null.com", "custom_domain": true }
   ]
 }
