@@ -19,6 +19,12 @@ async function exportSettings(page: Page) {
   return readFile(await download.path());
 }
 
+async function cameraBounds(page: Page) {
+  const box = await page.locator('#zones').boundingBox();
+  if (!box) throw new Error('The camera overlay is not visible');
+  return box;
+}
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     MediaDevices.prototype.getUserMedia = async () => {
@@ -56,14 +62,65 @@ test('the detection point and ceiling controls follow the zone mode', async ({ p
   await expect(ceiling).toBeVisible();
 });
 
+async function dragWaitingZone(page: Page) {
+  await page.locator('#useZones').tap();
+  const before = parseConfig(await localSettings(page));
+  const box = await cameraBounds(page);
+  // From inside the inactive waiting zone on the left to the top right.
+  await page.mouse.move(box.x + 0.18 * box.width, box.y + 0.65 * box.height);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 0.68 * box.width, box.y + 0.25 * box.height, { steps: 4 });
+  await expect(page.locator('#editWait')).toHaveAttribute('aria-pressed', 'true');
+  expect(parseConfig(await localSettings(page))).toEqual(before);
+  return before;
+}
+
+test('dragging a zone moves all its vertices together and saves on release', async ({ page }) => {
+  const before = await dragWaitingZone(page);
+  await page.mouse.up();
+  const after = parseConfig(await localSettings(page));
+  expect(after.play).toEqual(before.play);
+  expect(after.wait).toHaveLength(before.wait.length);
+  for (const [i, [x, y]] of before.wait.entries()) {
+    expect(after.wait[i][0] - x).toBeCloseTo(0.5, 2);
+    expect(after.wait[i][1] - y).toBeCloseTo(-0.4, 2);
+  }
+});
+
+test('closing settings mid-drag discards the preview', async ({ page }) => {
+  const before = await dragWaitingZone(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#debug')).toBeHidden();
+  await page.mouse.up();
+  await page.keyboard.press('x');
+  await expect(page.locator('#zones')).toBeVisible();
+  await page.locator('#save').tap();
+  await expect(page.locator('#debug')).toBeHidden();
+  expect(parseConfig(await localSettings(page))).toEqual(before);
+});
+
+test('swapping zones survives reload and is unavailable while drawing', async ({ page }) => {
+  await page.locator('#useZones').tap();
+  const before = parseConfig(await localSettings(page));
+  const swap = page.locator('#swapZones');
+  await expect(swap).toBeVisible();
+  await page.locator('#redraw').tap();
+  await expect(swap).toBeHidden();
+  await page.locator('#cancelDraw').tap();
+  await swap.tap();
+  expect(parseConfig(await localSettings(page))).toEqual({ ...before, wait: before.play, play: before.wait });
+  await page.reload();
+  await swap.tap();
+  expect(parseConfig(await localSettings(page))).toEqual(before);
+});
+
 test('touch zones, save locally, export, import and reject malformed JSON', async ({ page }) => {
   const state = async () => parseConfig(await localSettings(page));
   await page.locator('#useZones').tap();
   await page.locator('#anchor').selectOption('head');
   await page.locator('#editWait').tap();
   await page.locator('#redraw').tap();
-  const box = await page.locator('#zones').boundingBox();
-  if (!box) throw new Error('The camera overlay is not visible');
+  const box = await cameraBounds(page);
   for (const [x, y] of [
     [0.1, 0.3],
     [0.3, 0.3],

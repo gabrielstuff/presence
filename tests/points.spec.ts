@@ -110,6 +110,13 @@ test('overhead view works without remote models, locates two silhouettes, holds 
   await move([[160, 240]]);
   await expect(counts).toContainText('Attente 1 · Interaction 0');
   await expect(movie).toHaveJSProperty('paused', true);
+  // Keep the visitor still. Exchanging the contours must change playback too.
+  await page.locator('#swapZones').click();
+  await expect(counts).toContainText('Attente 0 · Interaction 1');
+  await expect(movie).toHaveJSProperty('paused', false);
+  await page.locator('#swapZones').click();
+  await expect(counts).toContainText('Attente 1 · Interaction 0');
+  await expect(movie).toHaveJSProperty('paused', true);
   await move([
     [160, 240],
     [480, 240],
