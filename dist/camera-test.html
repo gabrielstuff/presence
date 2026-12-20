@@ -67,7 +67,7 @@
   <button id="copy" type="button">Copier le diagnostic</button>
   <pre id="details"></pre>
   <textarea id="report" readonly hidden aria-label="Diagnostic à copier"></textarea>
-  <p><a href="./?v=6">Retour à Présence</a></p>
+  <p><a href="./">Retour à Présence</a></p>
   <script>
     (function () {
       var button = document.getElementById('test'),
@@ -80,7 +80,7 @@
         run = 0;
       var policy = document.permissionsPolicy || document.featurePolicy;
       var lines = [
-        'Test caméra v6',
+        'Test caméra',
         navigator.userAgent,
         'HTTPS : ' + window.isSecureContext,
         'Fenêtre : ' + (window === window.top ? 'directe' : 'intégrée'),
