@@ -80,6 +80,8 @@ export function contains(polygon: Polygon, { x, y }: { x: number; y: number }) {
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
     const [ax, ay] = polygon[j];
     const [bx, by] = polygon[i];
+    // A projected corner can differ by one rounding step on either axis.
+    if (Math.abs(x - ax) < 1e-12 && Math.abs(y - ay) < 1e-12) return true;
     const cross = (x - ax) * (by - ay) - (y - ay) * (bx - ax);
     if (Math.abs(cross) < 1e-10 && (x - ax) * (x - bx) <= 0 && (y - ay) * (y - by) <= 0) return true;
     if (ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay)) inside = !inside;

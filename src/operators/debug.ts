@@ -38,6 +38,13 @@ export function createDebug(camera: HTMLVideoElement, movie: HTMLVideoElement) {
         current instanceof HTMLElement ? current : markers.appendChild(document.createElement('span'));
       dot.style.left = point.x * 100 + '%';
       dot.style.top = point.y * 100 + '%';
+      if (point.metres === undefined) {
+        delete dot.dataset.distance;
+        delete dot.dataset.edge;
+      } else {
+        dot.dataset.distance = point.metres.toFixed(2).replace('.', ',') + ' m';
+        dot.dataset.edge = point.x < 0.14 ? 'left' : point.x > 0.86 ? 'right' : '';
+      }
     }
   }
 
@@ -45,7 +52,7 @@ export function createDebug(camera: HTMLVideoElement, movie: HTMLVideoElement) {
     if (!result || panel.hidden) showPoints([]);
     if (panel.hidden && camera.srcObject) return;
     const live = camera.readyState >= 2 && !!camera.srcObject;
-    hint.hidden = live;
+    if (hint.hidden !== live) hint.hidden = live;
     if (!live) {
       ctx.clearRect(0, 0, preview.width, preview.height);
       return;

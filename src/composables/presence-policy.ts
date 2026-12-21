@@ -7,6 +7,7 @@ import type {
   PoseLandmarkerOptions,
 } from '@mediapipe/tasks-vision';
 import { contains, type Zones } from './geometry.ts';
+import { mapFloor, sameFraming, type FloorCalibration } from './floor.ts';
 
 interface TaskOptions {
   faces: FaceDetectorOptions;
@@ -26,7 +27,7 @@ export interface Mode {
 
 type Coordinates = Pick<NormalizedLandmark, 'x' | 'y'>;
 type Landmark = Pick<NormalizedLandmark, 'x' | 'y' | 'visibility'>;
-type Visitor = Coordinates & { zone: 'wait' | 'play' | 'outside' };
+type Visitor = Coordinates & { zone: 'wait' | 'play' | 'outside'; metres?: number };
 
 export interface DetectionResult {
   width: number;
@@ -180,17 +181,25 @@ function posePoint(pose: Landmark[], anchor: Exclude<Anchor, 'overhead'>): Coord
 
 export function occupancy(
   result: Partial<Pick<DetectionResult, 'faces' | 'poses' | 'overhead'>>,
-  zones: Zones,
+  zones: Zones & { floor?: FloorCalibration },
   anchor: Anchor = defaultAnchor,
+  aspect?: number,
 ) {
+  const floor = anchor === 'feet' ? zones.floor : undefined;
+  const mismatch = floor && aspect !== undefined && !sameFraming(floor, aspect);
+  const map = floor && !mismatch ? mapFloor(floor) : undefined;
+  const contours = map?.zones ?? zones;
   const projections =
     anchor === 'overhead' ? result?.overhead : result?.poses?.map(pose => posePoint(pose, anchor));
   const points: Visitor[] = [];
   for (const projection of projections ?? []) {
     if (!projection || !inFrame(projection)) continue;
     const point: Visitor = { x: projection.x, y: projection.y, zone: 'outside' };
-    if (contains(zones.wait, point)) point.zone = 'wait';
-    else if (contains(zones.play, point)) point.zone = 'play';
+    if (!mismatch) {
+      if (map) point.metres = map.distance(point);
+      if (contains(contours.wait, point)) point.zone = 'wait';
+      else if (contains(contours.play, point)) point.zone = 'play';
+    }
 
     // Merge duplicate tracks within 1% of the frame. Near a shared edge,
     // keep the waiting point regardless of the detection order.

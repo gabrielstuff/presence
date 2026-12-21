@@ -62,7 +62,7 @@ export class Presence {
     const { mode, settings } = config;
     const zoned = modes[mode].usesZones;
     if (zoned) {
-      result.occupancy = occupancy(result, config, settings.anchor);
+      result.occupancy = occupancy(result, config, settings.anchor, result.width / result.height);
       result.found = result.occupancy.count > 0;
     }
     // After a miss, the pause delay may have expired during inference.

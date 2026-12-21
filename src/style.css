@@ -438,6 +438,60 @@ input[type='checkbox']:checked:before {
     0 0 0 1px #fffd,
     0 0 8px #0009;
 }
+#markers > span[data-distance]::after {
+  content: attr(data-distance);
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  font: 13px var(--mono);
+  white-space: nowrap;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #080808df;
+}
+#markers > span[data-edge='left']::after { transform: none }
+#markers > span[data-edge='right']::after { transform: translateX(-100%) }
+#floorTools, #floorActions {
+  border-top: 1px solid var(--hair);
+  margin-top: 12px;
+  padding-top: 10px;
+}
+#floorTools .line, #floorActions, #floorActive {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 14px;
+}
+#floorActive, #floorActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#floorManual { text-decoration: underline }
+#floorTools p { margin-top: 6px }
+#floorHint:empty { display: none }
+#floorHint[data-error] { color: white; font-weight: bold }
+.floorInputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+#floorTools input {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 8px;
+  background: #171717;
+  border: 1px solid #555;
+  border-radius: 5px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+#floorTools #floorLimit { width: 5.2em }
+#floorMap[data-edit] { cursor: crosshair; touch-action: none; user-select: none }
 .camera {
   position: relative;
   margin-top: 14px;
@@ -459,6 +513,7 @@ input[type='checkbox']:checked:before {
 #cameraPreview,
 #markers,
 #cameraHint,
+#floorMap,
 #zones {
   position: absolute;
   inset: 0;

@@ -21,6 +21,7 @@ import {
 } from '../composables/presence-policy.ts';
 import { openSettings } from '../composables/settings-storage.ts';
 import { createZones } from './zones.ts';
+import { createFloor } from './floor.ts';
 
 type Change = keyof Config['settings'] | 'zones' | 'mode' | 'crowd' | 'media';
 interface SettingsEvents {
@@ -47,6 +48,20 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
     Object.assign(config, points);
     autosave('zones');
   });
+  const floor = createFloor(
+    value => {
+      if (value) config.floor = value;
+      else delete config.floor;
+      refresh();
+      autosave('zones');
+    },
+    () => !zones.pending,
+  );
+
+  function cancel() {
+    zones.cancel();
+    floor.cancel();
+  }
   const selected = new Set<MediaKind>();
   const modeSelect = byId('mode', HTMLSelectElement);
   const zoneSwitch = byId('useZones', HTMLInputElement);
@@ -68,7 +83,7 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
   }
 
   function save(): boolean {
-    if (!zones.pending) return persist();
+    if (!zones.pending && !floor.pending) return persist();
     showStatus('Valide ou annule le tracé avant d’enregistrer.');
     return false;
   }
@@ -82,7 +97,7 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
 
   function setMode(id: ModeId) {
     config.mode = id;
-    zones.cancel();
+    cancel();
     refresh();
     autosave('mode');
   }
@@ -191,8 +206,8 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
     byId('ceilingTools').hidden = !zoned || s.anchor !== 'overhead';
     zoneSwitch.checked = zoned;
     byId('angleSettings').hidden = !mode.usesAngle;
-    drawing.toggleAttribute('hidden', !zoned);
-    for (const id of ['anchorSettings', 'zoneTools', 'crowdSettings', 'rhythm', 'stabilityTools'])
+    floor.update(zoned, s.anchor === 'feet', config.floor);
+    for (const id of ['anchorSettings', 'crowdSettings', 'rhythm', 'stabilityTools'])
       byId(id).hidden = !zoned;
     zones.update(config);
     byId('crowd', HTMLOutputElement).value = String(config.crowd);
@@ -252,7 +267,7 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
     }
     const previous = config;
     config = next;
-    zones.cancel();
+    cancel();
     for (const kind of selected) {
       if (JSON.stringify(previous.media[kind]) === JSON.stringify(config.media[kind])) continue;
       selected.delete(kind);
@@ -269,7 +284,7 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
     get config() {
       return config;
     },
-    cancel: zones.cancel,
+    cancel,
     save,
   };
 }

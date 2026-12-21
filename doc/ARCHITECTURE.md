@@ -30,6 +30,12 @@ Le registre `anchors` de `presence-policy.ts` définit les choix de `settings.an
 
 Les quatre points anatomiques utilisent la pose MediaPipe. Le choix `overhead` libère ce moteur et réutilise le flux. [overhead-engine.ts](../src/composables/overhead-engine.ts) réduit les images de la caméra fixe. [overhead.ts](../src/composables/overhead.ts) compare chaque image au fond vide et calcule le centre des silhouettes, même immobiles. À l’activation ou au redémarrage, laisser le champ vide 2 secondes pour obtenir une série d’images stables. Le fond reste uniquement en mémoire pendant la session.
 
+## Distance au sol
+
+Le bloc facultatif `floor` du JSON v1 conserve quatre coins normalisés, les distances `near`, `far` et `threshold` en mètres et le rapport largeur sur hauteur `aspect`. Les contours libres restent intacts. La calibration s’applique uniquement à **Pieds** en installation. Le format de l’image doit rester identique à 1 % près. Un déplacement ou un zoom à format constant nécessite une nouvelle calibration manuelle.
+
+[floor.ts](../src/composables/floor.ts) utilise la projection d’un rectangle au sol. Ses diagonales se croisent à mi-distance dans la salle. Cette référence permet de calculer la profondeur par le rapport des distances aux droites des deux rangées. Le même calcul place la frontière dans l’aperçu et génère les contours pour le comptage. Le point sur la limite appartient à l’attente. Un point hors rectangle ne reçoit aucune distance. En cas de changement de format, aucun point ne déclenche la lecture.
+
 ## Stabilité au début d’une visite
 
 En mode zones, [presence.ts](../src/composables/presence.ts) calcule l’occupation de chaque image et conserve les compteurs bruts pour l’aperçu. Avant le démarrage, la fenêtre de contrôle couvre au moins `settings.stability` secondes selon les horodatages de capture. À chaque analyse, un point en interaction doit se trouver dans un rayon de 10 % de la hauteur d’image autour du même point de départ. L’ordre des détections peut changer. Deux personnes proches peuvent se relayer au même endroit.

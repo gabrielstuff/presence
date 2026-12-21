@@ -34,6 +34,28 @@
                 <select id="anchor"></select>
               </label>
               <p id="modeHint"></p>
+              <div id="floorTools" hidden>
+                <div class="line between">
+                  <strong id="floorTitle">Distance de déclenchement</strong>
+                  <button id="floorEdit" class="pill">Calibrer en mètres</button>
+                </div>
+                <div id="floorDraft" hidden>
+                  <p>Sur un sol plat, marque les quatre coins d’un rectangle.
+                    Mesure chaque rangée depuis l’écran. Garde les rangées parallèles à l’écran.</p>
+                  <div class="floorInputs">
+                    <label>Près (m)<input id="floorNear" type="number" inputmode="decimal" min="0" step="0.01" /></label>
+                    <label>Loin (m)<input id="floorFar" type="number" inputmode="decimal" min="0" step="0.01" /></label>
+                    <label>Seuil (m)<input id="floorTarget" type="number" inputmode="decimal" min="0" step="0.01" /></label>
+                  </div>
+                </div>
+                <div id="floorActive" hidden>
+                  <label class="line">Démarrer à moins de
+                    <input id="floorLimit" type="number" min="0" step="0.01" inputmode="decimal" /> m
+                  </label>
+                  <button id="floorManual">Revenir au tracé libre</button>
+                </div>
+                <p id="floorHint" role="status"></p>
+              </div>
               <div id="ceilingTools" class="line between" hidden>
                 <span id="ceilingStatus" role="status">En attente de la caméra</span>
                 <button id="recalibrate" class="pill" disabled>Recalibrer à vide</button>
@@ -43,6 +65,7 @@
                   <canvas id="cameraPreview" width="640" height="480"></canvas>
                   <div id="cameraHint">Caméra arrêtée</div>
                   <svg id="zones" viewBox="0 0 1000 1000" preserveAspectRatio="none" hidden></svg>
+                  <svg id="floorMap" aria-label="Repères au sol" hidden></svg>
                   <div id="markers" aria-hidden="true"></div>
                 </div>
               </div>
@@ -72,6 +95,11 @@
                 </section>
               </details>
 
+              <div id="floorActions" class="line" hidden>
+                <button id="floorUndo">Retirer un point</button>
+                <button id="floorCancel">Annuler</button>
+                <button id="floorApply" class="pill">Appliquer</button>
+              </div>
               <div id="zoneTools" hidden>
                 <div class="line tools">
                   <button id="editWait" class="pill">Attente</button>
