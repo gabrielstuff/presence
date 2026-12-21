@@ -4,20 +4,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Présence | Guide d’installation en salle</title>
-    <meta name="description" content="Place la caméra, règle les zones et teste le film. Quatre fiches illustrées pour préparer la salle.">
+    <meta name="description" content="Place la caméra, règle les zones et teste le film. Cinq fiches illustrées pour préparer la salle.">
     <link rel="stylesheet" href="guide.css">
   </head>
   <body>
     <nav aria-label="Dans ce guide">
       <a href="#salle">1. Salle</a>
       <a href="#zones">2. Zones</a>
-      <a href="#essai">3. Essai</a>
-      <a href="#film">4. Film</a>
+      <a href="#angles">3. Caméra</a>
+      <a href="#essai">4. Essai</a>
+      <a href="#film">5. Film</a>
       <a href="presence.pdf" download>Télécharger le PDF</a>
     </nav>
     <main>
       <section id="salle" aria-labelledby="titre">
-        <header><span>Présence</span> Installation en salle <b>01 / 04</b></header>
+        <header><span>Présence</span> Installation en salle <b>01 / 05</b></header>
         <h1 id="titre">Installe Présence</h1>
         <p class="lead">Le film démarre quand une personne s’arrête devant l’écran.</p>
         <div class="start">
@@ -37,7 +38,7 @@
           </div>
           <div>
             <h3>Exemple vu de dessus</h3>
-            <img class="diagram" src="salle.svg" alt="La caméra près de l’écran voit les deux personnes. À gauche, une personne passe. À droite, une personne regarde le film.">
+            <img class="diagram" src="salle.svg" alt="La caméra près de l’écran voit une personne passer à gauche. À droite, un enfant et un adulte regardent le film.">
             <p>Place la caméra près de l’écran ou sur le côté. Cadre le passage et la zone d’arrêt.</p>
           </div>
         </div>
@@ -53,9 +54,9 @@
       </section>
 
       <section id="zones" aria-labelledby="titre-zones">
-        <header><span>Présence</span> Réglages <b>02 / 04</b></header>
+        <header><span>Présence</span> Réglages <b>02 / 05</b></header>
         <h2 id="titre-zones">Place les deux zones</h2>
-        <p class="lead">La caméra peut voir les têtes de face ou de profil.</p>
+        <p class="lead">En mode <strong>Tête</strong>, la caméra peut voir les personnes de face ou de profil.</p>
         <ol>
           <li>Active <strong>Utiliser les zones</strong> à côté de <strong>Caméra</strong>.</li>
           <li>Dans <strong>Point de détection</strong>, choisis <strong>Tête</strong>.</li>
@@ -63,28 +64,73 @@
         </ol>
         <div class="pair zones">
           <figure>
-            <img src="camera.png" alt="Vue de la caméra. À gauche, une tête de profil dans les rayures. À droite, une tête de face dans le contour plein. Chaque tête porte un point blanc.">
+            <img src="camera.png" alt="Les deux zones couvrent presque toute la hauteur. À gauche, un point blanc dans les rayures. À droite, deux points à des hauteurs différentes dans le contour plein.">
             <a href="apercu.png" target="_blank" rel="noopener">Voir l’écran complet ↗</a>
-            <figcaption>Vue de la caméra simulée. Deux têtes détectées.</figcaption>
+            <figcaption>Caméra simulée. Trois têtes détectées.</figcaption>
           </figure>
           <div>
             <h3><i class="hatch" aria-hidden="true"></i> Attente</h3>
             <p>À gauche, le point est dans les rayures. Cette personne ne lance pas le film.</p>
             <h3><i aria-hidden="true"></i> Interaction</h3>
-            <p>À droite, le point reste stable dans le contour plein. Le film démarre après une seconde.</p>
-            <p>Une personne de profil peut aussi lancer le film ici.</p>
+            <p>À droite, les deux points sont dans le contour plein. Un seul point stable pendant une seconde suffit pour lancer le film.</p>
             <p>Si le point est dans les deux zones, <strong>Attente</strong> a la priorité.</p>
           </div>
         </div>
-        <h3>Trace les zones à hauteur de tête</h3>
-        <p>Observe les points dans l’image. La caméra ne mesure pas la distance à l’écran. Place les rayures sur le trajet des têtes et le contour plein là où elles s’arrêtent.</p>
-        <p>Choisis <strong>Attente</strong> ou <strong>Interaction</strong>. Glisse la zone ou tire un coin. Pour refaire le tracé, choisis <strong>Retracer</strong>, place au moins trois coins et choisis <strong>Valider</strong>.</p>
-        <p class="tip"><strong>Caméra au plafond ?</strong> Choisis <strong>Plafond · vue verticale</strong> au lieu de <strong>Tête</strong>. Laisse la salle vide 2 secondes. Attends <strong>Sol calibré</strong>.</p>
+        <h3>Adapte les deux zones aux enfants et aux adultes</h3>
+        <p>Chaque zone est un polygone tracé sur l’image. Seul le point blanc compte. Si la tête d’un enfant passe sous le contour, le film reste en pause quand cet enfant est seul.</p>
+        <p>Choisis <strong>Attente</strong> ou <strong>Interaction</strong>. Place le bord du bas sous le point de l’enfant. Place le bord du haut au-dessus du point de l’adulte.</p>
+        <p class="tip">Pour changer la forme, choisis <strong>Retracer</strong>. Place de 3 à 24 coins. Choisis <strong>Valider</strong>. Vérifie les deux compteurs avec des personnes de tailles différentes.</p>
+        <div id="hauteur">
+          <h3>Même enfant simulé, même place</h3>
+          <div class="pair">
+            <figure>
+              <img src="bande.png" alt="Le point blanc sur la tête est sous le contour plein.">
+              <figcaption><strong>Zone trop haute · Interaction 0</strong><br>Le point est dehors. Le film reste en pause.</figcaption>
+            </figure>
+            <figure>
+              <img src="hauteur.png" alt="Le point reste au même endroit. Le contour agrandi inclut maintenant la tête.">
+              <figcaption><strong>Zone agrandie · Interaction 1</strong><br>Le point est dedans. Le film démarre après 1 s.</figcaption>
+            </figure>
+          </div>
+        </div>
+        <footer><a href="https://presence.echo-null.com/reglages" target="_blank" rel="noopener">presence.echo-null.com/reglages</a><a href="#angles">Suite · La caméra ↓</a></footer>
+      </section>
+
+      <section id="angles" aria-labelledby="titre-angles">
+        <header><span>Présence</span> Caméra <b>03 / 05</b></header>
+        <h2 id="titre-angles">Trois positions de caméra</h2>
+        <p class="lead">Choisis le point de détection selon ce que tu vois dans l’image.</p>
+        <div class="pair">
+          <div>
+            <h3>Près de l’écran</h3>
+            <p>Le passage est à gauche. Le public s’arrête à droite. Choisis <strong>Tête</strong>.</p>
+            <p>Trace les deux zones sur presque toute la hauteur. L’enfant et l’adulte peuvent lancer le film.</p>
+          </div>
+          <figure><img src="face.png" alt="Vue de face. Une personne de profil à gauche. Une petite et une grande silhouette à droite. Un point sur chaque tête."></figure>
+        </div>
+        <div class="pair">
+          <div>
+            <h3>Sur le côté</h3>
+            <p>La caméra voit les pieds. Choisis <strong>Pieds</strong>. Fais un essai à chaque coin de l’espace où le public s’arrête.</p>
+            <p>Trace le contour en suivant les points au sol. Ici, l’écran est à droite.</p>
+          </div>
+          <figure><img src="biais.png" alt="Vue de côté. Deux zones au sol. Un point aux pieds de la personne au fond et un autre près de l’écran."></figure>
+        </div>
+        <div class="pair">
+          <div>
+            <h3>Au plafond</h3>
+            <p>Oriente la caméra droit vers le sol. Choisis <strong>Plafond · vue verticale</strong>.</p>
+            <p>Laisse la salle vide 2 secondes. Attends <strong>Sol calibré</strong>. Le point suit le centre de chaque silhouette.</p>
+          </div>
+          <figure><img src="plafond.png" alt="Vue du dessus. Une silhouette dans le passage à gauche. Deux silhouettes devant l’écran en bas."></figure>
+        </div>
+        <p class="tip"><strong>Un adulte cache un enfant ?</strong> Décale la caméra. Présence ne mesure pas la distance à l’écran. Vérifie les points et ajuste les zones.</p>
+        <p>Ces trois exemples utilisent une caméra simulée.</p>
         <footer><a href="https://presence.echo-null.com/reglages" target="_blank" rel="noopener">presence.echo-null.com/reglages</a><a href="#essai">Suite · L’essai ↓</a></footer>
       </section>
 
       <section id="essai" aria-labelledby="titre-essai">
-        <header><span>Présence</span> Essai en salle <b>03 / 04</b></header>
+        <header><span>Présence</span> Essai en salle <b>04 / 05</b></header>
         <h2 id="titre-essai">Teste un passage et un arrêt</h2>
         <p class="lead">Garde le film d’essai <em>Dérive</em> pour ce test.</p>
         <div class="pair">
@@ -108,12 +154,12 @@
           <label><input type="checkbox"><span><strong>Sors du contour plein.</strong> Le film doit se figer sur la dernière image affichée.</span></label>
         </div>
         <p class="tip"><strong>Un passage lent lance le film ?</strong> Essaie <strong>1,5 s</strong>, puis <strong>2 s</strong>. Refais les trois essais. Tu peux aller jusqu’à <strong>5 s</strong>. À <strong>0 s</strong>, le film démarre dès l’entrée.</p>
-        <p><strong>Le film reste en pause ?</strong> Vérifie que le point blanc reste dans le contour plein, hors des rayures. Essaie avec des personnes de tailles différentes. Si tu déplaces la caméra, ajuste les zones.</p>
+        <p><strong>Le film reste en pause ?</strong> Vérifie que le point blanc reste dans le contour plein, hors des rayures. Si le point manque, agrandir la zone ne suffit pas. Change le cadrage ou le point de détection. Ajuste ensuite les zones.</p>
         <footer><a href="https://presence.echo-null.com/reglages" target="_blank" rel="noopener">presence.echo-null.com/reglages</a><a href="#film">Suite · Ton film ↓</a></footer>
       </section>
 
       <section id="film" aria-labelledby="titre-film">
-        <header><span>Présence</span> Projection <b>04 / 04</b></header>
+        <header><span>Présence</span> Projection <b>05 / 05</b></header>
         <h2 id="titre-film">Lance ton film</h2>
         <p class="lead">Garde le même onglet ouvert pendant la projection.</p>
         <div class="pair">

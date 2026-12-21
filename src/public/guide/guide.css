@@ -78,7 +78,12 @@ p + p { margin-top: .65rem }
 }
 .pair h3:first-child { margin-top: 0 }
 .zones { grid-template-columns: 1.32fr 1fr }
-#film .pair + .pair { border-top: 1px solid var(--rule); padding-top: 1.4rem }
+#hauteur { margin-top: 1.5rem; border-top: 1px solid var(--rule) }
+#hauteur .pair { margin-top: .8rem }
+#hauteur figcaption { margin-top: .65rem; font-size: 1rem }
+#hauteur strong { color: var(--ink) }
+#angles .pair { align-items: center }
+.pair + .pair { border-top: 1px solid var(--rule); padding-top: 1.4rem }
 figure { align-self: center }
 figure img, .diagram { border-radius: .55rem; width: 100%; display: block }
 figure img + img { margin-top: .5rem }
@@ -143,7 +148,7 @@ footer {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
-  nav, footer a:last-child, figure a { display: none }
+  nav, footer a:last-child, figure a, #hauteur { display: none }
   main { width: auto }
   section {
     min-height: 296mm;
@@ -158,6 +163,7 @@ footer {
   h3 { margin-top: 1.2rem }
   .lead { margin-bottom: 1.3rem }
   .pair { margin-top: 1.2rem }
+  #angles .pair + .pair { margin-top: .8rem; padding-top: .8rem }
   .lead + .pair { margin-top: 0 }
   .tip { margin: 1.2rem 0 1rem }
   .tip + p { margin: 0 0 1rem }

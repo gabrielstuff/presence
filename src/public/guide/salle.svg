@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 224" fill="none">
   <title>Exemple de salle vue de dessus</title>
-  <desc>La caméra est près de l’écran, en bas du plan. Elle voit la personne qui passe à gauche et celle qui regarde le film à droite.</desc>
+  <desc>La caméra près de l’écran voit le passage à gauche. Un enfant et un adulte regardent le film à droite.</desc>
   <rect width="360" height="224" rx="14" fill="#eef3ef"/>
   <path d="M180 169L18 37H342Z" fill="#c6e7d8"/>
   <path d="M18 37L180 169 342 37" stroke="#006a56" stroke-width="1.5" stroke-dasharray="4 3"/>
@@ -10,7 +10,12 @@
       <ellipse cx="-5" rx="10" ry="21" fill="#142d2b"/>
       <circle r="12" fill="#006a56" stroke="white" stroke-width="2"/>
     </g>
-    <g transform="translate(225 67)">
+    <g transform="translate(204 67) scale(.67)">
+      <path d="M0 22V47m-7-8 7 8 7-8" stroke="#006a56" stroke-width="3"/>
+      <ellipse cy="-5" rx="21" ry="10" fill="#142d2b"/>
+      <circle r="12" fill="#006a56" stroke="white" stroke-width="2"/>
+    </g>
+    <g transform="translate(248 67)">
       <path d="M0 22V47m-7-8 7 8 7-8" stroke="#006a56" stroke-width="2.5"/>
       <ellipse cy="-5" rx="21" ry="10" fill="#142d2b"/>
       <circle r="12" fill="#006a56" stroke="white" stroke-width="2"/>
