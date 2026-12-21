@@ -55,6 +55,20 @@ await test('a moving point must stop for the full duration, even with irregular 
   assert.equal(scan(4800, 0.6), false);
 });
 
+await test('slow analyses preserve a continuous sequence of fresh captures', () => {
+  const { config, presence } = installation();
+  const result = { ...empty, overhead: [{ x: 0.6, y: 0.5 }] };
+  // Each response arrives 1300 ms after the preceding capture, but frames
+  // are just 660 ms apart and every inference takes less than a second.
+  for (const at of [0, 660, 1320, 1980, 2640]) {
+    presence.observe({ ...result }, at, at + 640, config);
+    assert.equal(presence.present(at + 640, 800), at >= 1000);
+  }
+  assert.equal(presence.present(4000, 800), false);
+  presence.observe({ ...result }, 4100, 4740, config);
+  assert.equal(presence.present(4740, 800), false);
+});
+
 await test('a detection returned after the pause must start a new stability check', () => {
   const { scan, config, presence } = installation();
   assert.equal(scan(0, 0.6), false);

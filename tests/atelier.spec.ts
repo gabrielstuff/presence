@@ -48,6 +48,8 @@ test('installation: waiting, solo playback, group acceleration and pause', async
     [320, 80],
   ]);
   await expect(counts).toContainText('Attente 1 · Interaction 1');
+  await expect(page.locator('#presence')).toHaveText('Présence détectée');
+  await expect(movie).toHaveJSProperty('paused', false);
   await expect.poll(position).toBeGreaterThan(0.25);
   const solo = await speed();
   expect(solo).toBeGreaterThanOrEqual(0.5);

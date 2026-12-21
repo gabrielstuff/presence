@@ -51,19 +51,22 @@ export class Presence {
 
   observe(result: DetectionResult, capturedAt: number, now: number, config: Config) {
     if (capturedAt <= this.capturedAt) return;
-    if (this.stale(now)) this.reset();
     if (now - capturedAt > MAX_INFERENCE_MS) {
       this.reset();
       return;
     }
+    // Measure gaps between captures, without adding the current inference time.
+    if (this.stale(capturedAt)) this.reset();
+    const consecutive = this.present(capturedAt, 0);
+    if (this.stale(now)) this.lastSeen = -Infinity;
     const { mode, settings } = config;
     const zoned = modes[mode].usesZones;
     if (zoned) {
       result.occupancy = occupancy(result, config, settings.anchor);
       result.found = result.occupancy.count > 0;
     }
-    // The film may already have paused while this capture was being analysed.
-    const active = this.present(now, settings.pause * 1000);
+    // After a miss, the pause delay may have expired during inference.
+    const active = consecutive || this.present(now, settings.pause * 1000);
     this.result = result;
     this.capturedAt = capturedAt;
     if (!qualifies(result, mode, settings.angle)) {
