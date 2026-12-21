@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 224" fill="none">
+  <title>Place la caméra face aux visiteurs</title>
+  <desc>Vue du dessus. La caméra est au centre de l’écran. La personne s’arrête devant le film. Le passage reste à gauche.</desc>
+  <defs>
+    <pattern id="rayures" width="9" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 9L9 0" stroke="#b6c8c0"/>
+    </pattern>
+  </defs>
+  <rect width="360" height="224" rx="14" fill="#eef3ef"/>
+  <rect x="21" y="45" width="75" height="128" rx="7" fill="url(#rayures)" stroke="#48605a" stroke-dasharray="5 4"/>
+  <path d="M58 156V63m-9 10 9-10 9 10" stroke="#142d2b" stroke-width="3" stroke-linecap="round"/>
+  <rect x="137" y="34" width="188" height="7" rx="3" fill="#142d2b"/>
+  <path d="M231 49L133 173H329Z" fill="#c6e7d8"/>
+  <path d="M133 173L231 49 329 173" stroke="#006a56" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="214" y="33" width="34" height="17" rx="5" fill="white" stroke="#142d2b" stroke-width="2"/>
+  <circle cx="231" cy="42" r="5" fill="#142d2b"/>
+  <rect x="185" y="113" width="92" height="56" rx="9" stroke="#006a56" stroke-width="2" fill="white"/>
+  <ellipse cx="231" cy="144" rx="26" ry="12" fill="#142d2b"/>
+  <circle cx="231" cy="136" r="13" fill="#006a56" stroke="white" stroke-width="2"/>
+  <path d="M231 107V72m-7 8 7-8 7 8" stroke="#006a56" stroke-width="2.5" stroke-linecap="round"/>
+  <g font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#142d2b" text-anchor="middle">
+    <text x="231" y="24">Écran et caméra</text>
+    <text x="58" y="199">Passage</text>
+    <text x="231" y="199">Arrêt devant le film</text>
+  </g>
+</svg>

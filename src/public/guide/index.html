@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Présence | Guide d’installation en salle</title>
+    <meta name="description" content="Place la caméra, règle les zones et teste le film. Quatre fiches illustrées pour préparer la salle.">
+    <link rel="stylesheet" href="guide.css">
+  </head>
+  <body>
+    <nav aria-label="Dans ce guide">
+      <a href="#salle">1. Salle</a>
+      <a href="#zones">2. Zones</a>
+      <a href="#essai">3. Essai</a>
+      <a href="#film">4. Film</a>
+      <a href="presence.pdf" download>Télécharger le PDF</a>
+    </nav>
+    <main>
+      <section id="salle" aria-labelledby="titre">
+        <header><span>Présence</span> Installation en salle <b>01 / 04</b></header>
+        <h1 id="titre">Installe Présence</h1>
+        <p class="lead">Le film démarre quand une personne s’arrête devant l’écran.</p>
+        <div class="start">
+          <div>
+            <a class="button" href="https://presence.echo-null.com/reglages" target="_blank" rel="noopener">Ouvrir les réglages ↗</a>
+            <p>Utilise l’ordinateur qui diffuse le film.</p>
+            <p>Prépare une caméra et une connexion Internet.</p>
+            <p>Tu n’as aucun logiciel à installer.</p>
+          </div>
+          <img width="112" height="112" src="reglages.svg" alt="Code à scanner pour ouvrir les réglages sur cet appareil.">
+        </div>
+        <div class="pair">
+          <div>
+            <h3>Branche le matériel</h3>
+            <img class="diagram" src="branchement.svg" alt="Relie la caméra à l’ordinateur, puis l’ordinateur à l’écran.">
+            <p>Tu peux aussi utiliser la caméra et l’écran de ton ordinateur.</p>
+          </div>
+          <div>
+            <h3>Place la caméra</h3>
+            <img class="diagram" src="salle.svg" alt="Vue du dessus. La caméra près de l’écran filme l’endroit où les visiteurs s’arrêtent. Le passage est sur le côté.">
+            <p>Fixe la caméra près de l’écran. Dirige-la vers les visiteurs.</p>
+          </div>
+        </div>
+        <h3>Vérifie l’image</h3>
+        <ol>
+          <li>Ouvre les réglages. Autorise l’accès à la caméra.</li>
+          <li>Place-toi là où tu veux regarder le film.</li>
+          <li>Regarde l’image sous <strong>Caméra</strong>. Ta tête doit être visible.</li>
+        </ol>
+        <p class="tip"><strong>Pas d’image ?</strong> Autorise la caméra pour ce site. Choisis <strong>Réessayer</strong>.
+          Si besoin, <a href="https://presence.echo-null.com/camera-test.html" target="_blank" rel="noopener">teste la caméra seule</a>.</p>
+        <footer><a href="https://presence.echo-null.com/reglages" target="_blank" rel="noopener">presence.echo-null.com/reglages</a><a href="#zones">Suite · Les zones ↓</a></footer>
+      </section>
+
+      <section id="zones" aria-labelledby="titre-zones">
+        <header><span>Présence</span> Réglages <b>02 / 04</b></header>
+        <h2 id="titre-zones">Place les deux zones</h2>
+        <p class="lead">Le point blanc suit la tête. Sa position commande le film.</p>
+        <ol>
+          <li>Active <strong>Utiliser les zones</strong> à côté de <strong>Caméra</strong>.</li>
+          <li>Dans <strong>Point de détection</strong>, choisis <strong>Tête</strong>.</li>
+          <li>Déplace-toi. Vérifie que le point blanc te suit.</li>
+        </ol>
+        <div class="pair zones">
+          <figure>
+            <img src="camera.png" alt="Aperçu de la caméra. Le point blanc sur la tête est dans le contour plein. Le compteur indique Interaction 1.">
+            <a href="apercu.png" target="_blank" rel="noopener">Voir l’écran complet ↗</a>
+            <figcaption>Capture de Présence avec une caméra simulée.</figcaption>
+          </figure>
+          <div>
+            <h3><i class="hatch" aria-hidden="true"></i> Attente</h3>
+            <p>Glisse la zone rayée sur le passage. Une personne dans cette zone ne lance pas le film.</p>
+            <h3><i aria-hidden="true"></i> Interaction</h3>
+            <p>Place le contour plein autour du point blanc à l’endroit où la personne s’arrête.</p>
+            <p>Le compteur doit afficher <strong>Interaction 1</strong> pour une personne seule.</p>
+            <p><strong>Sépare les zones.</strong> Si le point est dans les deux zones, <strong>Attente</strong> a la priorité.</p>
+          </div>
+        </div>
+        <h3>Ajuste le contour dans l’image</h3>
+        <p>Choisis <strong>Attente</strong> ou <strong>Interaction</strong>. Glisse l’intérieur pour déplacer la zone. Tire un coin pour changer sa forme.</p>
+        <p>Pour recommencer, choisis <strong>Retracer</strong>. Place au moins trois coins dans l’ordre. Choisis <strong>Valider</strong>.</p>
+        <p class="tip"><strong>Caméra au plafond ?</strong> Choisis <strong>Plafond · vue verticale</strong> au lieu de <strong>Tête</strong>. Laisse la salle vide 2 secondes. Attends <strong>Sol calibré</strong>.</p>
+        <footer><a href="https://presence.echo-null.com/reglages" target="_blank" rel="noopener">presence.echo-null.com/reglages</a><a href="#essai">Suite · L’essai ↓</a></footer>
+      </section>
+
+      <section id="essai" aria-labelledby="titre-essai">
+        <header><span>Présence</span> Essai en salle <b>03 / 04</b></header>
+        <h2 id="titre-essai">Teste un passage et un arrêt</h2>
+        <p class="lead">Garde le film d’essai <em>Dérive</em> pour ce test.</p>
+        <div class="pair">
+          <div>
+            <h3>Avant le démarrage</h3>
+            <p>Ouvre <strong>Réglages avancés</strong> sous les médias.</p>
+            <p>Règle <strong>Stabilité avant lecture</strong> sur <strong>1 s</strong>. Le point doit rester presque au même endroit pendant une seconde.</p>
+            <h3>Après le départ</h3>
+            <p>Laisse <strong>Délai avant pause</strong> sur <strong>0,8 s</strong>. Le film continue pendant ce temps après la sortie du dernier visiteur.</p>
+          </div>
+          <figure>
+            <img src="avances.png" alt="Le signe plus ouvre les Réglages avancés.">
+            <img src="duree.png" alt="Les deux curseurs indiquent 1 seconde avant la lecture et 0,8 seconde avant la pause.">
+          </figure>
+        </div>
+        <h3>Fais ces trois essais seul</h3>
+        <p>Au départ, laisse la zone <strong>Interaction</strong> vide. Attends la pause.</p>
+        <div class="checks">
+          <label><input type="checkbox"><span><strong>Traverse sans t’arrêter.</strong> Le film doit rester en pause.</span></label>
+          <label><input type="checkbox"><span><strong>Arrête-toi dans le contour plein.</strong> Le film doit démarrer lentement. Tu peux ensuite bouger dans la zone.</span></label>
+          <label><input type="checkbox"><span><strong>Sors du contour plein.</strong> Le film doit se figer sur la dernière image affichée.</span></label>
+        </div>
+        <p class="tip"><strong>Un passage lent lance le film ?</strong> Essaie <strong>1,5 s</strong>, puis <strong>2 s</strong>. Refais les trois essais. Tu peux aller jusqu’à <strong>5 s</strong>. À <strong>0 s</strong>, le film démarre dès l’entrée.</p>
+        <p><strong>Le film reste en pause ?</strong> Vérifie que le point blanc reste dans le contour plein, hors des rayures. Si tu as déplacé la caméra, ajuste les zones.</p>
+        <footer><a href="https://presence.echo-null.com/reglages" target="_blank" rel="noopener">presence.echo-null.com/reglages</a><a href="#film">Suite · Ton film ↓</a></footer>
+      </section>
+
+      <section id="film" aria-labelledby="titre-film">
+        <header><span>Présence</span> Projection <b>04 / 04</b></header>
+        <h2 id="titre-film">Lance ton film</h2>
+        <p class="lead">Garde le même onglet ouvert pendant la projection.</p>
+        <div class="pair">
+          <div>
+            <h3>Choisis tes fichiers</h3>
+            <ol>
+              <li>Dans <strong>Médias</strong>, cherche la ligne <strong>Vidéo</strong>.</li>
+              <li>Choisis <strong>Remplacer</strong>. Ouvre ton film sur l’ordinateur.</li>
+              <li>Pour ajouter une piste sonore, choisis <strong>Ajouter +</strong> sur la ligne voulue.</li>
+              <li>Pour activer le son, clique sur le haut-parleur barré.</li>
+            </ol>
+          </div>
+          <figure><img src="media.png" alt="Dans Médias, Remplacer est à droite de Vidéo. L’icône du son est à droite de la barre de lecture."></figure>
+        </div>
+        <div class="pair">
+          <div>
+            <h3>Garde une copie</h3>
+            <p>Choisis <strong>Exporter en JSON</strong>. Garde le fichier <strong>presence.json</strong> avec le film et les sons. Il contient les réglages et les noms des fichiers.</p>
+          </div>
+          <figure><img src="sauver.png" alt="Les boutons Exporter en JSON et Importer sont en bas des réglages."></figure>
+        </div>
+        <div class="pair">
+          <div>
+            <h3>Affiche le film seul</h3>
+            <p>Choisis <strong>Enregistrer</strong>. Clique sur le film pour passer en plein écran.</p>
+            <p>Sur ordinateur, appuie sur <kbd>X</kbd> pour revenir aux réglages.</p>
+          </div>
+          <figure><img src="enregistrer.png" alt="Enregistrer se trouve en haut, à côté de la croix."></figure>
+        </div>
+        <p class="tip"><strong>Après un rechargement</strong>, choisis <strong>Relier</strong> pour chaque fichier. Sur un autre ordinateur, utilise d’abord <strong>Importer</strong> pour ouvrir <strong>presence.json</strong>. Refais les trois essais.</p>
+        <footer><a href="https://presence.echo-null.com/reglages" target="_blank" rel="noopener">presence.echo-null.com/reglages</a><a href="#salle">Revenir au début ↑</a></footer>
+      </section>
+    </main>
+  </body>
+</html>

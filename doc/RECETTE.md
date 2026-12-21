@@ -1,6 +1,6 @@
 # Valider Présence sur place
 
-Cette fiche sert à tester l’installation avec l’artiste et à reproduire un problème loin de la salle. Partir de la [démo publique](https://presence-cinema-1122.gabrielstuff.chatgpt.site/) ou du site HTTPS à valider. Noter l’adresse réellement ouverte et la version du code si elle est connue.
+Pour préparer la salle, suivre le [guide illustré](../src/public/guide/presence.pdf). Ouvrir les [réglages de Présence](https://presence.echo-null.com/reglages) sur l’ordinateur qui diffuse le film. Pour tester une autre version, noter son adresse et sa référence.
 
 **Sur ordinateur, appuyer sur X pour ouvrir les réglages. Sur mobile, ouvrir directement `/reglages` sur le site à tester.** Les réglages s’enregistrent automatiquement. Pour revenir au film avec les médias locaux chargés, choisir **Enregistrer** ou appuyer sur **X**.
 
@@ -22,6 +22,7 @@ Pour vérifier les valeurs par défaut sans modifier une installation existante,
 | Chrome sur ordinateur | Entrer dans le cadre puis en sortir. Appuyer sur **X**, puis **Échap** | Un visage ou un corps suffit dans le mode initial. **X** ouvre les réglages, **Échap** les ferme. La barre d’espace ne les ouvre plus. |
 | Arrêt et refus | Refuser l’accès, ouvrir les réglages, rétablir l’autorisation puis réessayer. Arrêter la caméra pendant la lecture | L’erreur apparaît uniquement dans les réglages. La reprise est possible après autorisation. L’arrêt libère la caméra et fige le film. |
 | Zones | Activer **Utiliser les zones**. Déplacer un sommet au doigt, retracer un contour et marcher d’une zone à l’autre | Le point blanc reste visible hors zone. L’attente est prioritaire en cas de chevauchement. Le compteur d’interaction augmente à l’entrée dans le tracé plein. |
+| Stabilité | Régler **Stabilité avant lecture** sur 1 s. Partir du film en pause. Traverser la zone sans s’arrêter, puis revenir et s’arrêter. | Le passage rapide laisse le film en pause. Le film démarre quand le point reste stable une seconde. Si un passage lent suffit, augmenter la durée et refaire les deux essais. |
 | Déplacement | Faire glisser l’intérieur de chaque zone jusqu’aux bords de l’image. Là où elles se recouvrent, choisir **Attente** ou **Interaction** avant de glisser. | Seule la zone choisie bouge. Elle garde sa forme et reste dans le cadre. |
 | Inversion | Placer une personne dans l’attente seule. Choisir **Inverser les zones** puis recommencer, sans déplacer la personne. | Le film démarre puis se met en pause. Les deux contours retrouvent leur rôle initial. |
 | Point de détection | Essayer **Pieds**, **Bassin**, **Tête**, puis **Centre du corps** en gardant la partie choisie dans le cadre | Un seul point blanc par personne détectée suit le repère choisi. Le compteur suit sa position. Aucun repère ne se superpose au film sur `/`. |
@@ -47,7 +48,7 @@ Les ombres, les objets déposés et les visiteurs qui se touchent peuvent fausse
 ## Si la caméra reste inactive
 
 - Ouvrir le lien directement dans Safari ou Chrome. Sur iPhone, vérifier le réglage de caméra du site dans le menu de la page.
-- Tester [la caméra seule](https://presence-cinema-1122.gabrielstuff.chatgpt.site/camera-test.html) ou ouvrir `/camera-test.html` **sur le domaine concerné**. Cette page demande la caméra avec un bouton, sans charger WebGL ni MediaPipe.
+- Tester [la caméra seule](https://presence.echo-null.com/camera-test.html) ou ouvrir `/camera-test.html` **sur le domaine concerné**. Cette page demande la caméra avec un bouton, sans charger WebGL ni MediaPipe.
 - Si le test isolé fonctionne, ouvrir **Réglages avancés → Diagnostic**. Vérifier le moteur, la dernière erreur et l’autorisation de lecture avec son. Hors vue verticale, vérifier aussi le chargement des modèles.
 - Si le comptage est incorrect, vérifier que le repère choisi reste visible, que les silhouettes se détachent et que le contour d’attente ne recouvre pas le passage.
 
