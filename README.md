@@ -1,6 +1,24 @@
 # Présence
 
-Lecteur vidéo WebGL piloté par la caméra. Le film d’essai *Dérive* s’ouvre en pause et demande la caméra immédiatement. Sur ordinateur, un visage ou un corps suffit. Sur mobile, le visage doit être orienté vers l’écran, avec une tolérance de 25° par défaut. La détection estime l’orientation de la tête.
+**[Ouvrir les réglages](https://presence.echo-null.com/reglages)** · [Guide illustré](https://presence.echo-null.com/guide) · [PDF en français (6 pages)](src/public/guide/presence.pdf) · [Tester la caméra](https://presence.echo-null.com/camera-test.html)
+
+Le film démarre quand la caméra détecte une personne. Pour une installation en salle, ouvre les réglages sur l’ordinateur qui diffuse le film.
+
+1. Autorise la caméra. Garde le film d’essai *Dérive*.
+2. Active **Utiliser les zones**. Avec la caméra près de l’écran face au public, choisis **Pieds**. Vérifie que le point blanc suit les pieds au fond et près de l’écran.
+3. [Marque la limite au sol](https://presence.echo-null.com/guide/#distance). Dessine **Attente** au fond et **Interaction** près de l’écran en suivant les points. Présence ne mesure pas la distance. Si les pieds sont cachés, [change la position de la caméra](https://presence.echo-null.com/guide/#angles).
+4. Dans **Réglages avancés**, garde **Stabilité avant lecture** à **1 s**. Teste un passage, puis un arrêt.
+
+<details>
+<summary>Voir les réglages avec une caméra simulée</summary>
+
+![Un point aux pieds de la personne au fond dans la zone d’attente. Deux points aux pieds des personnes proches dans la zone d’interaction.](src/public/guide/salle-reglages.png)
+
+</details>
+
+Si les deux zones sont [côte à côte](https://presence.echo-null.com/guide/#zones), tu peux aussi choisir **Tête**. Étends les deux zones en hauteur pour inclure les têtes des enfants et des adultes. Vérifie les points de face et de profil.
+
+Sans les zones, un visage ou un corps suffit sur ordinateur. Sur mobile, tourne la tête vers l’écran. La tolérance est de 25° par défaut.
 
 ## Projeter le film
 
@@ -16,7 +34,7 @@ Copie cette phrase dans une conversation locale.
 
 Avec une copie du projet ouverte et Node.js installé, une commande suffit. `npm start` installe les dépendances manquantes, vérifie le projet puis ouvre le lecteur local. Pour arrêter le serveur, utilise **Ctrl+C**.
 
-[Première installation et modifications](doc/DEMARRAGE.md) · [Reprendre le projet](doc/PIO.md) · [Tester en salle](doc/RECETTE.md) · [Essayer Présence](https://presence-cinema-1122.gabrielstuff.chatgpt.site/) · [Déployer avec Cloudflare Workers Builds](DEPLOY.md)
+[Première installation et modifications](doc/DEMARRAGE.md) · [Reprendre le projet](doc/PIO.md) · [Tester en salle](doc/RECETTE.md) · [Projeter le film](https://presence.echo-null.com/) · [Déployer avec Cloudflare Workers Builds](DEPLOY.md)
 
 ## Régler une installation
 

@@ -1,6 +1,6 @@
 # PIO — Reprendre Présence
 
-[Démarrage dans Codex Desktop](DEMARRAGE.md) · [Code source](https://github.com/gabrielstuff/presence) · [Démo publique](https://presence-cinema-1122.gabrielstuff.chatgpt.site/) · [Fiche pour l’artiste](RECETTE.md) · [Déploiement](../DEPLOY.md)
+[Réglages](https://presence.echo-null.com/reglages) · [Guide illustré](../src/public/guide/presence.pdf) · [Démarrage dans Codex Desktop](DEMARRAGE.md) · [Code source](https://github.com/gabrielstuff/presence) · [Fiche pour l’artiste](RECETTE.md) · [Déploiement](../DEPLOY.md)
 
 ## À copier dans une nouvelle conversation
 
@@ -29,7 +29,9 @@ Dans les deux cas, lancer cette commande. Elle prépare les dépendances et vér
 npm start
 ```
 
-Ouvrir l’adresse locale annoncée par Vite+ si le navigateur ne s’ouvre pas. Garder le dossier du projet ouvert dans Codex pour demander les modifications. Sur un téléphone, utiliser une adresse HTTPS. L’adresse HTTP du poste sur le réseau local peut empêcher la demande caméra. La [page de diagnostic](https://presence-cinema-1122.gabrielstuff.chatgpt.site/camera-test.html) permet d’isoler l’accès caméra sur le site de démonstration.
+Ouvrir l’adresse locale annoncée par Vite+ si le navigateur ne s’ouvre pas. Garder le dossier du projet ouvert dans Codex pour demander les modifications. Sur un téléphone, utiliser une adresse HTTPS. L’adresse HTTP du poste sur le réseau local peut empêcher la demande caméra. La [page de diagnostic](https://presence.echo-null.com/camera-test.html) permet d’isoler l’accès caméra sur le site public.
+
+Le [guide en salle](../src/public/guide/index.html) est une page autonome. La compilation copie son dossier dans `build/guide/`. Après une modification, ouvrir le guide dans Chrome et l’imprimer au format A4, sans marges ni en-têtes, avec les arrière-plans. Remplacer `src/public/guide/presence.pdf`. Vérifier les six pages et le lien vers les réglages. Utiliser uniquement une caméra simulée pour les captures.
 
 ## Ce que l’artiste doit pouvoir faire
 

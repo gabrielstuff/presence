@@ -1,9 +1,23 @@
 import { readFileSync } from 'node:fs';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite-plus';
 import type { OxlintOverride } from 'vite-plus/lint';
 
 const root = resolve(import.meta.dirname, 'src');
+
+// Resolve the static guide before the player fallback asks for camera access.
+function guideEntry(request: IncomingMessage, response: ServerResponse, next: () => void) {
+  const url = request.url ?? '';
+  const path = url.split('?')[0];
+  if (path === '/guide') {
+    response.writeHead(302, { Location: url.replace('/guide', '/guide/') });
+    response.end();
+    return;
+  }
+  if (path === '/guide/') request.url = '/guide/index.html';
+  next();
+}
 
 const network = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'];
 const storage = ['localStorage', 'sessionStorage', 'indexedDB', 'caches'];
@@ -29,6 +43,15 @@ export default defineConfig({
   root,
   worker: { format: 'es' },
   plugins: [
+    {
+      name: 'guide-entry',
+      configureServer({ middlewares }) {
+        middlewares.use(guideEntry);
+      },
+      configurePreviewServer({ middlewares }) {
+        middlewares.use(guideEntry);
+      },
+    },
     {
       // Static hosts need a real /reglages entry even without an SPA fallback.
       name: 'settings-entry',
