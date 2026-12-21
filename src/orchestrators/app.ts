@@ -5,7 +5,7 @@ import { createDebug } from '../operators/debug.ts';
 import { byId as $ } from '../presenters/dom.ts';
 import { createPlayer } from '../operators/player.ts';
 import { Presence } from '../composables/presence.ts';
-import { modes, occupancy } from '../composables/presence-policy.ts';
+import { modes } from '../composables/presence-policy.ts';
 import { createRenderer } from '../presenters/renderer.ts';
 import { createScore } from '../composables/score.ts';
 import { createSettings } from '../operators/settings.ts';
@@ -47,7 +47,7 @@ const settings = createSettings({
     movie.loop = settings.config.settings.loop;
     if (key === 'mode' || key === 'anchor')
       session.configure(settings.config.mode, settings.config.settings.anchor);
-    else if (key === 'zones' || key === 'angle') session.invalidate();
+    else if (key === 'zones' || key === 'angle' || key === 'stability') session.invalidate();
   },
   onFiles(kind, files) {
     if (kind === 'film') return player.load(files[0]);
@@ -67,13 +67,9 @@ const session = createCamera(camera, {
   },
   onResult(result, timestamp) {
     const config = settings.config;
-    if (modes[config.mode].usesZones) {
-      result.occupancy = occupancy(result, config, config.settings.anchor);
-      result.found = result.occupancy.count > 0;
-      // Refresh counts on the next paint, even for brief crossings.
-      nextStatus = 0;
-    }
-    presence.observe(result, timestamp, performance.now(), config.mode, config.settings.angle);
+    presence.observe(result, timestamp, performance.now(), config);
+    // Refresh counts on the next paint, even for brief crossings.
+    if (modes[config.mode].usesZones) nextStatus = 0;
     debug.draw(presence.result);
   },
   onState(stage, message, failure) {
@@ -130,6 +126,8 @@ function updateStatus(now: number, present: boolean, config: Config) {
   const { angle, pause } = config.settings;
   let status = 'En attente';
   if (present) status = mode.usesAngle ? 'Face à l’écran' : 'Présence détectée';
+  else if (mode.usesZones && !presence.stale(now) && presence.result?.occupancy?.count)
+    status = 'Vérification de la stabilité…';
   else if (mode.usesAngle && !presence.stale(now) && presence.result?.faces.length) status = 'Hors tolérance';
   $('presence').textContent = status;
   if (!presence.result || presence.stale(now)) debug.draw(null);

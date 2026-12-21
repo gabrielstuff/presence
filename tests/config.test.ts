@@ -38,6 +38,16 @@ await test('version 1 files keep feet by default and round-trip every detection 
   }
 });
 
+await test('zone stability defaults to one second in new and legacy configurations', () => {
+  const config = defaults('installation');
+  assert.equal(config.settings.stability, 1);
+  assert.deepEqual(decode({ ...config, settings: { ...config.settings, stability: undefined } }), config);
+  for (const seconds of [0, 0.1, 1.5, 5]) {
+    config.settings.stability = seconds;
+    assert.deepEqual(decode(config), config);
+  }
+});
+
 await test('the atelier mockup exported French labels and omitted mode, angle and loop', () => {
   const workshop = {
     version: 1,
@@ -109,6 +119,11 @@ await test('invalid imports are rejected without converting strings, arrays or n
     { speed: '10' },
     { pause: 0.15 },
     { pause: -1 },
+    { stability: -1 },
+    { stability: 5.1 },
+    { stability: 0.15 },
+    { stability: '1' },
+    { stability: null },
     { angle: '25' },
     { restart: 'false' },
     { loop: 1 },
