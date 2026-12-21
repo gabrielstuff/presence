@@ -1,20 +1,22 @@
 # Présence
 
-**[Ouvrir les réglages](https://presence.echo-null.com/reglages)** · [Guide illustré](https://presence.echo-null.com/guide) · [PDF en français (5 pages)](src/public/guide/presence.pdf) · [Tester la caméra](https://presence.echo-null.com/camera-test.html)
+**[Ouvrir les réglages](https://presence.echo-null.com/reglages)** · [Guide illustré](https://presence.echo-null.com/guide) · [PDF en français (6 pages)](src/public/guide/presence.pdf) · [Tester la caméra](https://presence.echo-null.com/camera-test.html)
 
 Le film démarre quand la caméra détecte une personne. Pour une installation en salle, ouvre les réglages sur l’ordinateur qui diffuse le film.
 
 1. Autorise la caméra. Garde le film d’essai *Dérive*.
-2. Active **Utiliser les zones**. Choisis **Tête**. Vérifie que le point blanc suit la tête de face et de profil.
-3. Dessine les zones dans l’image. Si le passage est à gauche et l’arrêt à droite, étends les deux zones en hauteur pour inclure les têtes des enfants et des adultes. Si un adulte cache un enfant, décale la caméra. [Voir trois positions de caméra](https://presence.echo-null.com/guide/#angles).
+2. Active **Utiliser les zones**. Avec la caméra près de l’écran face au public, choisis **Pieds**. Vérifie que le point blanc suit les pieds au fond et près de l’écran.
+3. [Marque la limite au sol](https://presence.echo-null.com/guide/#distance). Dessine **Attente** au fond et **Interaction** près de l’écran en suivant les points. Présence ne mesure pas la distance. Si les pieds sont cachés, [change la position de la caméra](https://presence.echo-null.com/guide/#angles).
 4. Dans **Réglages avancés**, garde **Stabilité avant lecture** à **1 s**. Teste un passage, puis un arrêt.
 
 <details>
 <summary>Voir les réglages avec une caméra simulée</summary>
 
-![À gauche, une tête de profil dans la zone d’attente. À droite, deux têtes à des hauteurs différentes dans la zone d’interaction.](src/public/guide/apercu.png)
+![Un point aux pieds de la personne au fond dans la zone d’attente. Deux points aux pieds des personnes proches dans la zone d’interaction.](src/public/guide/salle-reglages.png)
 
 </details>
+
+Si les deux zones sont [côte à côte](https://presence.echo-null.com/guide/#zones), tu peux aussi choisir **Tête**. Étends les deux zones en hauteur pour inclure les têtes des enfants et des adultes. Vérifie les points de face et de profil.
 
 Sans les zones, un visage ou un corps suffit sur ordinateur. Sur mobile, tourne la tête vers l’écran. La tolérance est de 25° par défaut.
 

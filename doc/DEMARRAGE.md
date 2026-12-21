@@ -1,6 +1,6 @@
 # Installer et modifier Présence avec Codex Desktop
 
-Pour utiliser Présence en salle, [ouvre les réglages](https://presence.echo-null.com/reglages). Suis le [guide illustré en cinq pages](../src/public/guide/presence.pdf). Tu peux utiliser le site sans installer Codex.
+Pour utiliser Présence en salle, [ouvre les réglages](https://presence.echo-null.com/reglages). Suis le [guide illustré en six pages](../src/public/guide/presence.pdf). Tu peux utiliser le site sans installer Codex.
 
 La suite explique comment installer une copie du projet sur ton ordinateur.
 

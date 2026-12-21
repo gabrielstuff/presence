@@ -1,34 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 224" fill="none">
-  <title>Exemple de salle vue de dessus</title>
-  <desc>La caméra près de l’écran voit le passage à gauche. Un enfant et un adulte regardent le film à droite.</desc>
+  <title>La salle vue de dessus, caméra face au public</title>
+  <desc>La caméra est près de l’écran en bas. Le public attend au fond. Le film démarre près de l’écran.</desc>
+  <defs>
+    <pattern id="rayures" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0 7 7 0" stroke="#a9c8bc"/>
+    </pattern>
+    <g id="personne">
+      <ellipse cy="-3" rx="15" ry="7" fill="#142d2b"/>
+      <circle r="8" fill="#006a56" stroke="white" stroke-width="2"/>
+      <path d="M-4 9H4L0 14Z" fill="#142d2b"/>
+    </g>
+  </defs>
   <rect width="360" height="224" rx="14" fill="#eef3ef"/>
-  <path d="M180 169L18 37H342Z" fill="#c6e7d8"/>
-  <path d="M18 37L180 169 342 37" stroke="#006a56" stroke-width="1.5" stroke-dasharray="4 3"/>
-  <g stroke-linecap="round" stroke-linejoin="round">
-    <g transform="translate(113 67)">
-      <path d="M-65 0H43M34 -8L43 0 34 8" stroke="#142d2b" stroke-width="2.5"/>
-      <ellipse cx="-5" rx="10" ry="21" fill="#142d2b"/>
-      <circle r="12" fill="#006a56" stroke="white" stroke-width="2"/>
-    </g>
-    <g transform="translate(204 67) scale(.67)">
-      <path d="M0 22V47m-7-8 7 8 7-8" stroke="#006a56" stroke-width="3"/>
-      <ellipse cy="-5" rx="21" ry="10" fill="#142d2b"/>
-      <circle r="12" fill="#006a56" stroke="white" stroke-width="2"/>
-    </g>
-    <g transform="translate(248 67)">
-      <path d="M0 22V47m-7-8 7 8 7-8" stroke="#006a56" stroke-width="2.5"/>
-      <ellipse cy="-5" rx="21" ry="10" fill="#142d2b"/>
-      <circle r="12" fill="#006a56" stroke="white" stroke-width="2"/>
-    </g>
-    <path d="M71 179H289" stroke="#142d2b" stroke-width="7"/>
-    <rect x="163" y="158" width="34" height="18" rx="5" fill="white" stroke="#142d2b" stroke-width="2"/>
+  <path d="M180 169L12 12H348Z" fill="#dbece4"/>
+  <path d="M116 109L180 169 244 109" stroke="#437766" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="114" y="16" width="132" height="44" fill="url(#rayures)" stroke="#142d2b" stroke-width="2" stroke-dasharray="5 3"/>
+  <rect x="114" y="65" width="132" height="41" fill="#b3decc" stroke="#006a56" stroke-width="2"/>
+  <use href="#personne" x="146" y="36"/>
+  <use href="#personne" transform="translate(180 85) scale(.7)"/>
+  <use href="#personne" x="214" y="85"/>
+  <g stroke="#142d2b" stroke-linecap="round">
+    <path d="M88 38H111M88 86H111M200 166H264" stroke-width="1.5"/>
+    <path d="M71 179H289" stroke-width="7"/>
+    <rect x="163" y="158" width="34" height="18" rx="5" fill="white" stroke-width="2"/>
     <circle cx="180" cy="166" r="5" fill="#142d2b"/>
-    <path d="M200 166H264" stroke="#142d2b" stroke-width="1.5"/>
   </g>
-  <g font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#142d2b" text-anchor="middle">
-    <text x="109" y="24">Passage</text>
-    <text x="246" y="24">Arrêt</text>
-    <text x="300" y="170">Caméra</text>
-    <text x="180" y="207">Écran</text>
+  <g font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#142d2b">
+    <text x="14" y="44">Loin</text>
+    <text x="14" y="92">Près</text>
+    <text x="257" y="44">Attente</text>
+    <text x="257" y="92">Interaction</text>
+    <text x="300" y="170" text-anchor="middle">Caméra</text>
+    <text x="180" y="207" text-anchor="middle">Écran</text>
   </g>
 </svg>

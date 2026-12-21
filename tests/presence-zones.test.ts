@@ -85,6 +85,32 @@ await test('installation uses multiple bodies without requiring any faces', asyn
   detector.close();
 });
 
+await test('front camera separates near and far visitors at the same horizontal position by their feet', () => {
+  const rows: Zones = {
+    wait: [
+      [0.26, 0.46],
+      [0.74, 0.46],
+      [0.86, 0.72],
+      [0.14, 0.72],
+    ],
+    play: [
+      [0.14, 0.72],
+      [0.86, 0.72],
+      [0.98, 0.98],
+      [0.02, 0.98],
+    ],
+  };
+  const far = visitor(0.5, 0.61);
+  const near = visitor(0.5, 0.92);
+  const points = occupancy({ poses: [far, near] }, rows, 'feet').points;
+  assert.deepEqual(points.map(point => point.zone), ['wait', 'play']);
+  for (const index of [29, 30, 31, 32]) near[index].visibility = 0;
+  const hidden = occupancy({ poses: [far, near] }, rows, 'feet');
+  assert.equal(hidden.count, 0);
+  assert.equal(hidden.waiting, 1);
+  assert.equal(hidden.points.length, 1);
+});
+
 await test('a taller head zone counts a shorter visitor at the same floor level', () => {
   const adult = visitor(0.8, 0.92);
   const child = visitor(0.6, 0.92);

@@ -78,10 +78,10 @@ p + p { margin-top: .65rem }
 }
 .pair h3:first-child { margin-top: 0 }
 .zones { grid-template-columns: 1.32fr 1fr }
-#hauteur { margin-top: 1.5rem; border-top: 1px solid var(--rule) }
-#hauteur .pair { margin-top: .8rem }
-#hauteur figcaption { margin-top: .65rem; font-size: 1rem }
-#hauteur strong { color: var(--ink) }
+.comparison { margin-top: 1.5rem; border-top: 1px solid var(--rule) }
+.comparison .pair, .comparison p { margin-top: .8rem }
+.comparison figcaption { margin-top: .65rem; font-size: 1rem }
+.comparison strong { color: var(--ink) }
 #angles .pair { align-items: center }
 .pair + .pair { border-top: 1px solid var(--rule); padding-top: 1.4rem }
 figure { align-self: center }
@@ -148,7 +148,7 @@ footer {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
-  nav, footer a:last-child, figure a, #hauteur { display: none }
+  nav, footer a:last-child, figure a, .comparison { display: none }
   main { width: auto }
   section {
     min-height: 296mm;
