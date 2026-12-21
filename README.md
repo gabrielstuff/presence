@@ -6,7 +6,7 @@ Le film démarre quand la caméra détecte une personne. Pour une installation e
 
 1. Autorise la caméra. Garde le film d’essai *Dérive*.
 2. Active **Utiliser les zones**. Avec la caméra près de l’écran face au public, choisis **Pieds**. Vérifie que le point blanc suit les pieds au fond et près de l’écran.
-3. [Marque la limite au sol](https://presence.echo-null.com/guide/#distance). Dessine **Attente** au fond et **Interaction** près de l’écran en suivant les points. Présence ne mesure pas la distance. Si les pieds sont cachés, [change la position de la caméra](https://presence.echo-null.com/guide/#angles).
+3. [Place quatre repères au sol](#déclencher-à-une-distance-donnée). Choisis **Calibrer en mètres**. Indique les distances mesurées depuis l’écran et le seuil de lecture. Si les pieds sont cachés, [change la position de la caméra](https://presence.echo-null.com/guide/#angles).
 4. Dans **Réglages avancés**, garde **Stabilité avant lecture** à **1 s**. Teste un passage, puis un arrêt.
 
 <details>
@@ -40,6 +40,18 @@ Avec une copie du projet ouverte et Node.js installé, une commande suffit. `npm
 
 Dans les réglages, activer **Utiliser les zones** et choisir le **Point de détection** près de l’aperçu caméra.
 
+### Déclencher à une distance donnée
+
+1. Fixe la caméra près de l’écran. Cadre les pieds sur toute la zone utile. Mesure les distances au sol depuis le plan de l’écran.
+2. Marque les quatre coins d’un rectangle sur un sol plat. Les deux rangées sont parallèles à l’écran et de même largeur. Place la première au plus près des pieds à détecter. Par exemple, marque les rangées à 1 m et 4 m.
+3. Choisis **Pieds** puis **Calibrer en mètres**. Saisis **Près**, **Loin** et un **Seuil** entre les deux, par exemple 2 m. Dans l’image, touche le coin proche gauche, le proche droit, le lointain droit puis le lointain gauche. Choisis **Appliquer**.
+4. Marche dans le rectangle. Compare les distances affichées aux mesures au sol, au centre et des deux côtés. Dans cet exemple, de 1 m à moins de 2 m, le film peut démarrer. De 2 m à 4 m, les personnes attendent. Hors du rectangle, même devant la première rangée, personne ne compte.
+5. Modifie **Démarrer à moins de** pour déplacer la limite. Recalibre après tout changement de position, de zoom ou de cadrage. Des pieds cachés peuvent donner une valeur fausse ou absente.
+
+Les repères et le seuil suivent les réglages locaux et le fichier JSON. **Revenir au tracé libre** retire la calibration et retrouve les deux contours précédents. Les autres points de détection utilisent ces contours.
+
+### Choisir le point de détection
+
 | Choix | Cadrage |
 | --- | --- |
 | Pieds (par défaut) | Les pieds sont visibles au sol. |
@@ -49,6 +61,8 @@ Dans les réglages, activer **Utiliser les zones** et choisir le **Point de dét
 | Plafond · vue verticale | La caméra est fixe et pointe droit vers le sol. |
 
 **Au plafond**, laisser le champ vide pendant **2 secondes** à l’activation ou au redémarrage. Le lecteur compare les silhouettes au fond vide, sans avoir besoin du visage ni de MediaPipe. Si quelqu’un était dans le cadre ou si la scène change, dégager le champ et choisir **Recalibrer à vide**. Les ombres, les objets déposés et les visiteurs qui se touchent peuvent fausser le comptage.
+
+### Tracé libre et projection
 
 1. Traverser le cadre. Un point blanc par personne détectée indique la position utilisée, même hors des zones.
 2. Placer **Attente** et **Interaction** dans l’ordre voulu, à gauche, à droite, en haut ou en bas.
@@ -98,6 +112,7 @@ La [description des cinq couches](doc/ARCHITECTURE.md) explique les dépendances
 | `presenters/dom.ts`, `renderer.ts` | Accéder aux éléments typés et afficher les images dans WebGL |
 | `composables/presence-policy.ts`, `presence.ts` | Définir les modes, les points de détection, l’occupation et le délai de pause |
 | `composables/overhead.ts`, `overhead-engine.ts` | Calibrer le fond et repérer les silhouettes en vue verticale |
+| `composables/floor.ts`, `operators/floor.ts` | Calculer la distance au sol et placer les repères |
 | `composables/camera-access.ts`, `camera-policy.ts` | Gérer l’autorisation, la durée de vie du flux et la cadence d’analyse |
 | `composables/inference.ts`, `detection-worker.ts`, `detection-types.ts`, `detector.ts` | Charger les modèles, analyser dans un worker avec repli sur le fil principal |
 | `composables/config.ts`, `settings-storage.ts`, `geometry.ts`, `score.ts` | Valider les réglages et les contours, calculer la vitesse et piloter le mixage |

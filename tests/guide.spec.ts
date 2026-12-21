@@ -21,6 +21,7 @@ test('the illustrated guide opens without starting the player or requesting a ca
   await page.getByRole('link', { name: '2. Près et loin' }).click();
   await expect(page.locator('#distance h2')).toBeInViewport();
   await expect(page.locator('#distance ol')).toContainText('Pieds');
+  await expect(page.locator('#distance ol')).toContainText('Calibrer en mètres');
   await expect(page.locator('#comparaison figcaption')).toHaveCount(2);
   await page.getByRole('link', { name: '3. Gauche et droite' }).click();
   await expect(page.locator('#hauteur figcaption')).toHaveCount(2);

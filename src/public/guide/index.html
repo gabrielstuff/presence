@@ -56,31 +56,32 @@
 
       <section id="distance" aria-labelledby="titre-distance">
         <header><span>Présence</span> Caméra face au public <b>02 / 06</b></header>
-        <h2 id="titre-distance">Sépare le fond du premier rang</h2>
-        <p class="lead">Tu fixes la limite au sol. Présence ne mesure pas la distance.</p>
+        <h2 id="titre-distance">Choisis la distance de lecture</h2>
+        <p class="lead">Exemple avec un seuil à 2 m de l’écran et quatre repères au sol.</p>
         <ol>
-          <li>Active <strong>Utiliser les zones</strong>. Dans <strong>Point de détection</strong>, choisis <strong>Pieds</strong>.</li>
-          <li>Marque au sol la limite entre l’attente et l’espace de lecture.</li>
-          <li>Fais suivre la ligne à quelqu’un. Repère le point blanc à ses pieds aux deux bouts.</li>
+          <li>Marque un rectangle sur un sol plat. Place deux repères à 1 m de l’écran et deux à 4 m. Garde les rangées parallèles à l’écran et de même largeur.</li>
+          <li>Active <strong>Utiliser les zones</strong>. Choisis <strong>Pieds</strong>, puis <strong>Calibrer en mètres</strong>.</li>
+          <li>Saisis tes distances. Touche les coins dans l’ordre du dessin. Choisis <strong>Appliquer</strong>.</li>
         </ol>
         <div class="pair zones">
           <figure>
             <img src="distance.png" alt="Un point aux pieds de l’adulte au fond, dans les rayures. Deux points dans le contour plein du bas, aux pieds de l’enfant et de l’adulte proches.">
             <a href="salle-reglages.png" target="_blank" rel="noopener">Voir l’écran complet ↗</a>
-            <figcaption>Caméra simulée. Un point au fond, deux près.</figcaption>
+            <figcaption>Caméra simulée. Distances estimées.</figcaption>
           </figure>
           <div>
-            <h3><i class="hatch" aria-hidden="true"></i> Attente · loin</h3>
-            <p>Trace les rayures du côté du fond. Une personne seule ici ne lance pas le film, même à l’arrêt.</p>
-            <h3><i aria-hidden="true"></i> Interaction · près</h3>
-            <p>Trace le contour plein du côté de l’écran. Ici, les pieds des deux visiteurs proches sont en bas de l’image.</p>
-            <p>Seul le point blanc compte. Si les zones se croisent, <strong>Attente</strong> a la priorité.</p>
+            <h3>Les quatre coins</h3>
+            <p><strong>1 et 2</strong> · Rangée proche, de gauche à droite.<br><strong>3 et 4</strong> · Rangée du fond, de droite à gauche.</p>
+            <h3><i class="hatch" aria-hidden="true"></i> Attente</h3>
+            <p>De 2 m à 4 m, la personne reste dans les rayures.</p>
+            <h3><i aria-hidden="true"></i> Interaction</h3>
+            <p>De 1 m à moins de 2 m, un arrêt de 1 seconde lance le film.</p>
           </div>
         </div>
         <h3>Vérifie la limite</h3>
-        <p>Choisis chaque zone. Tire les coins jusqu’aux repères. Pour changer la forme, choisis <strong>Retracer</strong>, place de 3 à 24 coins, puis choisis <strong>Valider</strong>.</p>
-        <p>Pars du fond. Arrête-toi près de l’écran pendant une seconde. Retourne au fond. Le film doit rester en pause, démarrer, puis se remettre en pause.</p>
-        <p class="tip"><strong>Un point manque ?</strong> Essaie une vue de côté ou du plafond. Voir page 4.</p>
+        <p>Compare la distance affichée à la mesure au sol. Règle <strong>Démarrer à moins de</strong>.</p>
+        <p>Hors du rectangle, même à moins de 1 m, personne ne compte.</p>
+        <p class="tip"><strong>Caméra déplacée ou zoom modifié ?</strong> Choisis <strong>Recalibrer</strong>.</p>
         <div id="comparaison" class="comparison">
           <h3>Deux silhouettes de taille semblable dans l’image</h3>
           <div class="pair">
@@ -169,7 +170,7 @@
           </div>
           <figure><img src="plafond.png" alt="Vue du dessus. Une silhouette au fond dans les rayures. Deux silhouettes devant l’écran en bas."></figure>
         </div>
-        <p class="tip"><strong>Un adulte cache un enfant ?</strong> Décale la caméra. Présence ne mesure pas la distance à l’écran. Vérifie les points et ajuste les zones.</p>
+        <p class="tip"><strong>Un adulte cache un enfant ?</strong> Décale la caméra. Vérifie les points et ajuste les zones. Recalibre les distances si tu utilises les repères au sol.</p>
         <p>Ces trois exemples utilisent une caméra simulée.</p>
         <footer><a href="https://presence.echo-null.com/reglages" target="_blank" rel="noopener">presence.echo-null.com/reglages</a><a href="#essai">Suite · L’essai ↓</a></footer>
       </section>

@@ -52,7 +52,7 @@ Sur mobile, ouvrir directement `/reglages`. Sur ordinateur, utiliser **X**. La s
 
 Les zones se placent librement sur l’image, quel que soit le point de détection. Faire glisser l’intérieur pour déplacer une zone en bloc, un sommet pour modifier sa forme. En cas de chevauchement, sélectionner la zone à déplacer par son nom. **Inverser les zones** échange les deux contours. La sauvegarde se fait au relâchement du geste ou dès l’inversion.
 
-Il n’y a pas de mesure de distance en mètres. Revoir les contours si la caméra bouge. Les paramètres détaillés restent sous **Réglages avancés**.
+Avec **Pieds**, choisir **Calibrer en mètres** pour définir les deux zones à partir de quatre repères au sol. Mesurer deux rangées parallèles à l’écran et saisir le seuil entre elles. Le point blanc indique la distance estimée dans ce rectangle. Recalibrer si la caméra bouge. **Revenir au tracé libre** restaure les contours manuels. Les paramètres détaillés restent sous **Réglages avancés**.
 
 ## Ce que le transfert emporte
 

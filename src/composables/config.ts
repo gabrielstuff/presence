@@ -1,4 +1,5 @@
 import { validPolygon, type Zones } from './geometry.ts';
+import { validFloor, type FloorCalibration } from './floor.ts';
 import {
   type Anchor,
   defaultAnchor,
@@ -92,6 +93,7 @@ type RangeValues = Record<(typeof ranges)[number]['key'], number>;
 export type MediaKind = (typeof mediaLabels)[number][0];
 export type Mix = (typeof mixes)[number][0];
 export interface Config extends Zones {
+  floor?: FloorCalibration;
   version: 1;
   mode: ModeId;
   crowd: number;
@@ -182,6 +184,11 @@ export function parseConfig(text: string): Config {
   check(typeof crowd === 'number' && Number.isInteger(crowd) && crowd >= 2 && crowd <= MAX_VISITORS);
   check(isRecord(settings) && isRecord(media));
   const config = defaults(mode);
+  if (data.floor !== undefined) {
+    check(validFloor(data.floor));
+    const { near, far, threshold, corners, aspect } = data.floor;
+    config.floor = { near, far, threshold, corners, aspect };
+  }
   Object.assign(config.settings, readRanges(settings));
   check(config.settings.group <= config.settings.solo);
   if (settings.anchor !== undefined) {

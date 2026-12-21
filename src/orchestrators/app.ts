@@ -128,6 +128,15 @@ function updateStatus(now: number, present: boolean, config: Config) {
   if (present) status = mode.usesAngle ? 'Face à l’écran' : 'Présence détectée';
   else if (mode.usesZones && !presence.stale(now) && presence.result?.occupancy?.count)
     status = 'Vérification de la stabilité…';
+  else if (
+    mode.usesZones &&
+    config.floor &&
+    config.settings.anchor === 'feet' &&
+    !presence.stale(now) &&
+    presence.result?.poses.length &&
+    !presence.result.occupancy?.points.length
+  )
+    status = 'Pieds non détectés. Vérifie le cadrage.';
   else if (mode.usesAngle && !presence.stale(now) && presence.result?.faces.length) status = 'Hors tolérance';
   $('presence').textContent = status;
   if (!presence.result || presence.stale(now)) debug.draw(null);
