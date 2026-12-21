@@ -36,16 +36,16 @@
             <p>Tu peux aussi utiliser la caméra et l’écran de ton ordinateur.</p>
           </div>
           <div>
-            <h3>Place la caméra</h3>
-            <img class="diagram" src="salle.svg" alt="Vue du dessus. La caméra près de l’écran filme l’endroit où les visiteurs s’arrêtent. Le passage est sur le côté.">
-            <p>Fixe la caméra près de l’écran. Dirige-la vers les visiteurs.</p>
+            <h3>Exemple vu de dessus</h3>
+            <img class="diagram" src="salle.svg" alt="La caméra près de l’écran voit les deux personnes. À gauche, une personne passe. À droite, une personne regarde le film.">
+            <p>Place la caméra près de l’écran ou sur le côté. Cadre le passage et la zone d’arrêt.</p>
           </div>
         </div>
         <h3>Vérifie l’image</h3>
         <ol>
           <li>Ouvre les réglages. Autorise l’accès à la caméra.</li>
           <li>Place-toi là où tu veux regarder le film.</li>
-          <li>Regarde l’image sous <strong>Caméra</strong>. Ta tête doit être visible.</li>
+          <li>Regarde l’image sous <strong>Caméra</strong>. Si le passage et l’arrêt se confondent, décale la caméra sur le côté.</li>
         </ol>
         <p class="tip"><strong>Pas d’image ?</strong> Autorise la caméra pour ce site. Choisis <strong>Réessayer</strong>.
           Si besoin, <a href="https://presence.echo-null.com/camera-test.html" target="_blank" rel="noopener">teste la caméra seule</a>.</p>
@@ -55,30 +55,30 @@
       <section id="zones" aria-labelledby="titre-zones">
         <header><span>Présence</span> Réglages <b>02 / 04</b></header>
         <h2 id="titre-zones">Place les deux zones</h2>
-        <p class="lead">Le point blanc suit la tête. Sa position commande le film.</p>
+        <p class="lead">La caméra peut voir les têtes de face ou de profil.</p>
         <ol>
           <li>Active <strong>Utiliser les zones</strong> à côté de <strong>Caméra</strong>.</li>
           <li>Dans <strong>Point de détection</strong>, choisis <strong>Tête</strong>.</li>
-          <li>Déplace-toi. Vérifie que le point blanc te suit.</li>
+          <li>Traverse la salle. Vérifie que le point blanc suit ta tête.</li>
         </ol>
         <div class="pair zones">
           <figure>
-            <img src="camera.png" alt="Aperçu de la caméra. Le point blanc sur la tête est dans le contour plein. Le compteur indique Interaction 1.">
+            <img src="camera.png" alt="Vue de la caméra. À gauche, une tête de profil dans les rayures. À droite, une tête de face dans le contour plein. Chaque tête porte un point blanc.">
             <a href="apercu.png" target="_blank" rel="noopener">Voir l’écran complet ↗</a>
-            <figcaption>Capture de Présence avec une caméra simulée.</figcaption>
+            <figcaption>Vue de la caméra simulée. Deux têtes détectées.</figcaption>
           </figure>
           <div>
             <h3><i class="hatch" aria-hidden="true"></i> Attente</h3>
-            <p>Glisse la zone rayée sur le passage. Une personne dans cette zone ne lance pas le film.</p>
+            <p>À gauche, le point est dans les rayures. Cette personne ne lance pas le film.</p>
             <h3><i aria-hidden="true"></i> Interaction</h3>
-            <p>Place le contour plein autour du point blanc à l’endroit où la personne s’arrête.</p>
-            <p>Le compteur doit afficher <strong>Interaction 1</strong> pour une personne seule.</p>
-            <p><strong>Sépare les zones.</strong> Si le point est dans les deux zones, <strong>Attente</strong> a la priorité.</p>
+            <p>À droite, le point reste stable dans le contour plein. Le film démarre après une seconde.</p>
+            <p>Une personne de profil peut aussi lancer le film ici.</p>
+            <p>Si le point est dans les deux zones, <strong>Attente</strong> a la priorité.</p>
           </div>
         </div>
-        <h3>Ajuste le contour dans l’image</h3>
-        <p>Choisis <strong>Attente</strong> ou <strong>Interaction</strong>. Glisse l’intérieur pour déplacer la zone. Tire un coin pour changer sa forme.</p>
-        <p>Pour recommencer, choisis <strong>Retracer</strong>. Place au moins trois coins dans l’ordre. Choisis <strong>Valider</strong>.</p>
+        <h3>Trace les zones à hauteur de tête</h3>
+        <p>Observe les points dans l’image. La caméra ne mesure pas la distance à l’écran. Place les rayures sur le trajet des têtes et le contour plein là où elles s’arrêtent.</p>
+        <p>Choisis <strong>Attente</strong> ou <strong>Interaction</strong>. Glisse la zone ou tire un coin. Pour refaire le tracé, choisis <strong>Retracer</strong>, place au moins trois coins et choisis <strong>Valider</strong>.</p>
         <p class="tip"><strong>Caméra au plafond ?</strong> Choisis <strong>Plafond · vue verticale</strong> au lieu de <strong>Tête</strong>. Laisse la salle vide 2 secondes. Attends <strong>Sol calibré</strong>.</p>
         <footer><a href="https://presence.echo-null.com/reglages" target="_blank" rel="noopener">presence.echo-null.com/reglages</a><a href="#essai">Suite · L’essai ↓</a></footer>
       </section>
@@ -108,7 +108,7 @@
           <label><input type="checkbox"><span><strong>Sors du contour plein.</strong> Le film doit se figer sur la dernière image affichée.</span></label>
         </div>
         <p class="tip"><strong>Un passage lent lance le film ?</strong> Essaie <strong>1,5 s</strong>, puis <strong>2 s</strong>. Refais les trois essais. Tu peux aller jusqu’à <strong>5 s</strong>. À <strong>0 s</strong>, le film démarre dès l’entrée.</p>
-        <p><strong>Le film reste en pause ?</strong> Vérifie que le point blanc reste dans le contour plein, hors des rayures. Si tu as déplacé la caméra, ajuste les zones.</p>
+        <p><strong>Le film reste en pause ?</strong> Vérifie que le point blanc reste dans le contour plein, hors des rayures. Essaie avec des personnes de tailles différentes. Si tu déplaces la caméra, ajuste les zones.</p>
         <footer><a href="https://presence.echo-null.com/reglages" target="_blank" rel="noopener">presence.echo-null.com/reglages</a><a href="#film">Suite · Ton film ↓</a></footer>
       </section>
 
@@ -138,8 +138,8 @@
         <div class="pair">
           <div>
             <h3>Affiche le film seul</h3>
-            <p>Choisis <strong>Enregistrer</strong>. Clique sur le film pour passer en plein écran.</p>
-            <p>Sur ordinateur, appuie sur <kbd>X</kbd> pour revenir aux réglages.</p>
+            <p>Choisis <strong>Enregistrer</strong> pour garder tes réglages. Présence ne garde aucune vidéo des visiteurs.</p>
+            <p>Clique sur le film pour le plein écran. Appuie sur <kbd>X</kbd> pour les réglages.</p>
           </div>
           <figure><img src="enregistrer.png" alt="Enregistrer se trouve en haut, à côté de la croix."></figure>
         </div>

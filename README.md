@@ -1,18 +1,18 @@
 # Présence
 
-**[Ouvrir les réglages](https://presence.echo-null.com/reglages)** · [Guide illustré en français (PDF, 4 pages)](src/public/guide/presence.pdf) · [Tester la caméra](https://presence.echo-null.com/camera-test.html)
+**[Ouvrir les réglages](https://presence.echo-null.com/reglages)** · [Guide illustré](https://presence.echo-null.com/guide) · [PDF en français (4 pages)](src/public/guide/presence.pdf) · [Tester la caméra](https://presence.echo-null.com/camera-test.html)
 
 Le film démarre quand la caméra détecte une personne. Pour une installation en salle, ouvre les réglages sur l’ordinateur qui diffuse le film.
 
 1. Autorise la caméra. Garde le film d’essai *Dérive*.
-2. Active **Utiliser les zones**. Choisis **Tête** si la caméra voit les têtes.
-3. Place le contour plein autour du point blanc à l’endroit où les visiteurs s’arrêtent.
+2. Active **Utiliser les zones**. Choisis **Tête**. Vérifie que le point blanc suit la tête de face et de profil.
+3. Dessine les zones à hauteur des points blancs dans l’image. Si les têtes des passants et des visiteurs se superposent, déplace la caméra sur le côté.
 4. Dans **Réglages avancés**, garde **Stabilité avant lecture** à **1 s**. Teste un passage, puis un arrêt.
 
 <details>
 <summary>Voir les réglages avec une caméra simulée</summary>
 
-![Le point blanc suit la tête. Le compteur affiche une personne dans la zone d’interaction.](src/public/guide/apercu.png)
+![À gauche, une tête de profil dans la zone d’attente. À droite, une tête de face dans la zone d’interaction.](src/public/guide/apercu.png)
 
 </details>
 
