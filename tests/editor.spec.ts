@@ -62,6 +62,31 @@ test('the detection point and ceiling controls follow the zone mode', async ({ p
   await expect(ceiling).toBeVisible();
 });
 
+test('zone stability is adjustable, saved and restored from JSON', async ({ page }) => {
+  const slider = page.locator('#stability');
+  await page.locator('#advanced > summary').tap();
+  await expect(slider).toBeHidden();
+  await page.locator('#useZones').tap();
+  await expect(slider).toBeVisible();
+  await expect(slider).toHaveValue('1');
+  await slider.press('ArrowRight');
+  await expect(page.locator('#stabilityValue')).toHaveText('1,1 s');
+  const buffer = await exportSettings(page);
+  expect(parseConfig(buffer.toString()).settings.stability).toBe(1.1);
+  await slider.press('Home');
+  expect(parseConfig(await localSettings(page)).settings.stability).toBe(0);
+  await page.reload();
+  await expect(slider).toHaveValue('0');
+  await page.locator('#json').setInputFiles({
+    name: 'profil.json',
+    mimeType: 'application/json',
+    buffer,
+  });
+  await expect(slider).toHaveValue('1.1');
+  await page.locator('#useZones').tap();
+  await expect(page.locator('#stabilityTools')).toHaveAttribute('hidden', '');
+});
+
 async function dragWaitingZone(page: Page) {
   await page.locator('#useZones').tap();
   const before = parseConfig(await localSettings(page));

@@ -192,7 +192,8 @@ export function createSettings({ onChange, onFiles }: SettingsEvents) {
     zoneSwitch.checked = zoned;
     byId('angleSettings').hidden = !mode.usesAngle;
     drawing.toggleAttribute('hidden', !zoned);
-    for (const id of ['anchorSettings', 'zoneTools', 'crowdSettings', 'rhythm']) byId(id).hidden = !zoned;
+    for (const id of ['anchorSettings', 'zoneTools', 'crowdSettings', 'rhythm', 'stabilityTools'])
+      byId(id).hidden = !zoned;
     zones.update(config);
     byId('crowd', HTMLOutputElement).value = String(config.crowd);
     byId('minus', HTMLButtonElement).disabled = config.crowd <= 2;

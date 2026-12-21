@@ -50,6 +50,16 @@ export const ranges = [
     section: 'rhythm',
   },
   {
+    key: 'stability',
+    label: 'Stabilité avant lecture',
+    min: 0,
+    max: 5,
+    initial: 1,
+    step: 0.1,
+    unit: ' s',
+    section: 'stabilitySettings',
+  },
+  {
     key: 'pause',
     label: 'Délai avant pause',
     min: 0,

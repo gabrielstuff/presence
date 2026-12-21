@@ -43,6 +43,7 @@ Sur mobile, ouvrir directement `/reglages`. Sur ordinateur, utiliser **X**. La s
 | Mobile | Caméra frontale privilégiée. L’orientation de la tête est estimée avec une tolérance de 25°. |
 | Cadrage du film | Dans **Réglages avancés → Cadrage**, **Remplir l’écran** recadre au centre sans déformer l’image. **Image entière** conserve les bords, avec des bandes si nécessaire. |
 | Installation | Activer **Utiliser les zones**. Choisir **Pieds**, **Bassin**, **Tête**, **Centre du corps** ou **Plafond · vue verticale**. Le point blanc dans l’aperçu détermine la zone, avec priorité à l’attente. |
+| Stabilité avant lecture | Dans **Réglages avancés**, régler de 0 à 5 s par pas de 0,1 s. Par défaut, un point reste stable 1 s en interaction avant le démarrage. À 0 s, la lecture est immédiate. Après le démarrage, le délai avant pause reste indépendant. |
 | Plafond | Caméra fixe vers le sol. Laisser le champ vide 2 secondes à l’activation ou au redémarrage. Au besoin, choisir **Recalibrer à vide**. Le suivi des silhouettes fonctionne sans MediaPipe. |
 | Mouvement | En installation, la vitesse passe de 10 % à 100 % en 18 s en solo et en 6 s à partir de trois personnes. Après 0,8 s d’absence, la visite suivante recommence lentement. |
 | Son | Choisir le film, la voix et les contrebasses. Les familles alternent par défaut à chaque visite. Un geste peut être nécessaire pour activer le son. |
@@ -55,7 +56,7 @@ Il n’y a pas de mesure de distance en mètres. Revoir les contours si la camé
 
 - Le dépôt et l’archive contiennent le code, la démo, les tests, les guides et le verrou npm. Les sources sont dans [`src/`](../src/). La compilation régénère `build/`.
 - Le navigateur stocke les réglages sous `presence.atelier.v1`, pour un site donné. **Partager** transmet l’adresse de projection `/`. **Exporter en JSON** conserve les contours, les paramètres et les noms de fichiers. Emporter séparément le film et le son. Après import ou rechargement, relier les médias dans l’ordre prévu. Voir la [fiche de transfert](RECETTE.md).
-- Le JSON v1 et le stockage local conservent le point choisi dans `settings.anchor`. Son absence dans un ancien fichier correspond à **Pieds**. Le fond de la vue verticale reste uniquement en mémoire pendant la session.
+- Le JSON v1 et le stockage local conservent le point choisi dans `settings.anchor` et la durée dans `settings.stability`. Les valeurs absentes prennent respectivement **Pieds** et **1 s**. Le fond de la vue verticale et les positions temporaires restent uniquement en mémoire pendant la session.
 - Le module MediaPipe est livré avec le site. Les modes qui l’utilisent chargent les modèles Google et les fichiers WebAssembly servis par jsDelivr. La [notice MediaPipe](https://github.com/google-ai-edge/mediapipe#privacy-notice) précise les mesures techniques transmises à Google. Vérifier la connexion de la salle avant l’ouverture. Aucun serveur de traitement vidéo n’est requis.
 
 ## Repères techniques

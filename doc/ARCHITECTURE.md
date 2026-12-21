@@ -30,6 +30,12 @@ Le registre `anchors` de `presence-policy.ts` définit les choix de `settings.an
 
 Les quatre points anatomiques utilisent la pose MediaPipe. Le choix `overhead` libère ce moteur et réutilise le flux. [overhead-engine.ts](../src/composables/overhead-engine.ts) réduit les images de la caméra fixe. [overhead.ts](../src/composables/overhead.ts) compare chaque image au fond vide et calcule le centre des silhouettes, même immobiles. À l’activation ou au redémarrage, laisser le champ vide 2 secondes pour obtenir une série d’images stables. Le fond reste uniquement en mémoire pendant la session.
 
+## Stabilité au début d’une visite
+
+En mode zones, [presence.ts](../src/composables/presence.ts) calcule l’occupation de chaque image et conserve les compteurs bruts pour l’aperçu. Avant le démarrage, la fenêtre de contrôle couvre au moins `settings.stability` secondes selon les horodatages de capture. À chaque analyse, un point en interaction doit se trouver dans un rayon de 10 % de la hauteur d’image autour du même point de départ. L’ordre des détections peut changer. Deux personnes proches peuvent se relayer au même endroit.
+
+Le lecteur conserve uniquement les points d’interaction et les horodatages nécessaires à cette vérification. Une capture sans point valide avant le démarrage, une interruption de caméra ou une réinitialisation efface cette fenêtre. Pendant la visite, le délai avant pause s’applique sans exiger d’immobilité.
+
 ## Écrire les types avant le comportement
 
 1. Lire [tsconfig.json](../tsconfig.json), les types du module et ses appelants. Réutiliser ou dériver les contrats existants avec `Pick`, `Omit` ou un accès indexé quand c’est plus simple. Définir les entrées, la sortie et les cas d’échec avant d’implémenter.
